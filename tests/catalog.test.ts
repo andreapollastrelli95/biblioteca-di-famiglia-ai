@@ -10,6 +10,12 @@ import {
   script,
 } from "../src/lib/reading";
 import { sampleEdition as row } from "./guide-fixture.mjs";
+import { confirmedTag, Conflict } from "../src/lib/storage";
+test("ETag debole accettato soltanto con la stessa versione forte confermata", () => {
+  assert.equal(confirmedTag('W/"uno"', '"uno"'), '"uno"');
+  for (const tag of ['"due"', 'W/"uno"', ""])
+    assert.throws(() => confirmedTag('W/"uno"', tag), Conflict);
+});
 import { source } from "../src/lib/ai";
 const now = new Date("2026-05-01");
 test("importazione ripetibile, senza tocchi al diario o al primo accesso", () => {

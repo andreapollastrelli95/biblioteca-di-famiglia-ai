@@ -2,6 +2,8 @@
 
 ## Collezioni e schede di lettura
 
+Importazione completata dopo il backup. Verificata la sincronizzazione nella sessione comune già aperta e la ripetizione del manifest con zero nuove scritture. Le risposte compresse possono presentare un ETag debole. Prima di scrivere il server richiede il tag forte ai metadati di Blob, verifica la corrispondenza e conserva la precondizione ifMatch.
+
 Nuova guida facoltativa conservata in ogni edizione e nello storico. Lo script privato usa lo stesso schema e lo stesso archivio dell’app. Prima della scrittura crea una copia cifrata e verificata e carica gli allegati per impronta. La sostituzione del catalogo controlla la revisione con ETag. Le singole schede, le immagini e le etichette personali delle collezioni restano fuori da Git. Vedere [istruzioni di importazione](CATALOGO.md).
 
 ## Accesso di famiglia

@@ -8,7 +8,7 @@ Il ramo sviluppo/sessioni-sincronizzazione è integrato in main. I test includon
 
 ## Come continuare
 
-Il codice pubblicato corrisponde a 394ff20. Il commit successivo riguarda le sole consegne. Per la verifica online usare l’accesso comune o quello amministrativo. Per le prove sulla dedica usare esclusivamente i profili sintetici.
+Per la versione pubblicata controllare HANDOFF. Per la verifica online usare l’accesso comune o quello amministrativo. Per le prove sulla dedica usare esclusivamente i profili sintetici. Il salvataggio con ETag debole richiede la conferma della versione forte. Non rimuovere ifMatch.
 
 Lo storage privato è connesso esclusivamente a Production. Per i test locali usare l’archivio isolato fornito dagli script. Non usare il recupero delle variabili Vercel per preparare una seconda postazione.
 

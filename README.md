@@ -1,6 +1,8 @@
 # La Biblioteca di Famiglia AI
 *Il sapere di oggi, da condividere domani.*
 
+Dalla Home puoi aprire una collezione, filtrare lo scaffale per argomento e trovare una lettura per titolo, ISBN o parole chiave. Le guide già preparate si consultano senza scaricare il modello AI. [Come funziona il catalogo privato](CATALOGO.md).
+
 Una biblioteca per la famiglia, con un accesso comune e due profili personali. Fotografa una copertina, aggiungi il retro o un passaggio e conserva la scheda su uno scaffale comune. Nell’area di famiglia anche appunti e progressi sono condivisi. Scegli **Usa un codice personale** per mantenere separati appunti, ricerche e ascolti.
 
 [Applicazione](https://biblioteca-di-famiglia-ai.vercel.app) · [Guida per il lettore](GUIDA_LETTORE.md) · [Amministrazione](GUIDA_ADMIN.md) · [Stato](PROJECT_STATUS.md) · [Prove](TEST_REPORT.md)

@@ -1,4 +1,10 @@
-# Il tuo primo libro
+# Sfoglia la biblioteca
+
+Dopo l’accesso tocca una collezione nella Home o in **Biblioteca**. Per tornare allo scaffale completo tocca di nuovo la collezione selezionata. Puoi scegliere un tema nel filtro o cercare per titolo, autore, parola chiave e ISBN. **Mostra altri** apre i risultati successivi.
+
+Tocca una copertina per leggere la scheda. Nelle edizioni con guida trovi i dati dell’editore, i collegamenti alle fonti e, sotto **Prima di leggere**, la presentazione preparata con l’AI. Puoi aprire le domande, seguire un collegamento a una lettura affine o creare l’MP3 della presentazione. Il collegamento alla libreria apre un sito esterno. Non effettua acquisti.
+
+## Aggiungi un libro
 
 1. Inquadra il QR del biglietto o apri [la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). Per l’area comune inserisci il **Codice di famiglia** rispettando maiuscole e minuscole. Per aprire il tuo regalo scegli **Usa un codice personale** e inserisci il tuo codice individuale, anche senza trattini. Per rileggere la dedica tocca la tua iniziale e scegli **Rivivi la dedica**.
 2. Premi **Aggiungi** e poi **Fotografa**. Metti la copertina per prima. Aggiungi il retro, facendo entrare nella foto il codice a barre. Un indice o qualche pagina aiutano a capire di cosa parla il libro.

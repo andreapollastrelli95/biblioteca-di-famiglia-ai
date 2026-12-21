@@ -1,5 +1,5 @@
 import { pack, unpack } from "./codec";
-import { get, put } from "@vercel/blob";
+import { get, head, put } from "@vercel/blob";
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { digest } from "./access";
 import { archive, fresh, type Archive } from "./schema";
@@ -8,6 +8,13 @@ const folder = process.env.TEST_STORAGE?.match(/^qa-[a-z0-9]+$/)
   ? "tmp/" + process.env.TEST_STORAGE + "/"
   : "private/db/";
 export class Conflict extends Error {}
+// Una risposta compressa durante il trasporto può avere un ETag debole.
+// Accettiamo solo il tag forte confermato dai metadati dello stesso Blob.
+export function confirmedTag(observed: string, current: string) {
+  if (!current || current.startsWith("W/") || observed !== "W/" + current)
+    throw new Conflict();
+  return current;
+}
 // Sul server locale le richieste possono superarsi tra lettura e rename.
 // In cloud la stessa garanzia è fornita da ifMatch sul Blob.
 let localWrites: Promise<void> = Promise.resolve();
@@ -48,6 +55,8 @@ export async function write(
     await task;
   } else {
     try {
+      if (etag?.startsWith("W/"))
+        etag = confirmedTag(etag, (await head(name)).etag);
       await put(name, data, {
         access: "private",
         addRandomSuffix: false,
