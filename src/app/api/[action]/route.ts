@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { token, verify, age, config, identify } from "@/lib/access";
+import {
+  token,
+  verify,
+  age,
+  config,
+  identify,
+  issueChallenge,
+} from "@/lib/access";
 import { load, read, save, asset, Conflict, local } from "@/lib/storage";
 import { project, view } from "@/lib/schema";
 import { dialogue, script, isbn } from "@/lib/reading";
@@ -91,6 +98,21 @@ async function handle(req: NextRequest) {
     return fail("File troppo grande.", 413);
   if (!process.env.FAMILY_CONFIG && (act === "library" || act === "login"))
     return fail("Accessi non ancora configurati.", 503);
+  const challengeCookie = cookie + "-accesso";
+  const opts = {
+    secure: !!process.env.VERCEL,
+    httpOnly: true,
+    sameSite: "strict" as const,
+    path: "/",
+  };
+  if (post && act === "challenge") {
+    if (limited("challenge:" + (req.headers.get("x-real-ip") || "local"), 24))
+      return fail("Attendi un minuto e riprova.", 429);
+    const { nonce, ticket } = issueChallenge();
+    const reply = json({ nonce });
+    reply.cookies.set(challengeCookie, ticket, { ...opts, maxAge: 90 });
+    return reply;
+  }
   if (post && ["login", "logout"].includes(act)) {
     const logout = act === "logout";
     if (
@@ -98,17 +120,28 @@ async function handle(req: NextRequest) {
       limited("access:" + (req.headers.get("x-real-ip") || "local"), 12)
     )
       return fail("Troppi tentativi. Attendi un minuto.", 429);
-    const user = logout
-      ? -1
-      : identify(
-          z
-            .string()
-            .max(80)
-            .parse((await req.json()).code),
-        );
-    if (!logout && user < 0)
-      return fail("Controlla il codice di accesso.", 401);
-    const res = json({ ok: true });
+    const form = logout
+      ? null
+      : z
+          .object({
+            nonce: z.string().length(64),
+            proof: z.string().length(64),
+          })
+          .strict()
+          .parse(await req.json());
+    const user = form
+      ? identify(
+          form.nonce,
+          form.proof,
+          req.cookies.get(challengeCookie)?.value,
+        )
+      : -1;
+    const res =
+      !logout && user < 0
+        ? fail("Controlla il codice di accesso.", 401)
+        : json({ ok: true });
+    res.cookies.set(challengeCookie, "", { ...opts, maxAge: 0 });
+    if (!logout && user < 0) return res;
     res.cookies.set(cookie, logout ? "" : token(user), {
       secure: !!process.env.VERCEL,
       httpOnly: true,

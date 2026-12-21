@@ -22,9 +22,37 @@ export function config() {
     })
     .parse(parsed);
 }
-export function identify(input: string) {
-  const hash = digest(input.replace(/[\s-]/g, "").toUpperCase());
-  return config().hashes.findIndex((x) => equal(hash, x));
+export function issueChallenge() {
+  const nonce = randomBytes(32).toString("hex");
+  const expiry = Date.now() + 90000;
+  return {
+    nonce,
+    ticket: expiry + "." + sign("login." + expiry + "." + nonce),
+  };
+}
+export function identify(nonce: string, proof: string, ticket = "") {
+  if (
+    !/^[a-f0-9]{64}$/.test(nonce) ||
+    !/^[a-f0-9]{64}$/.test(proof) ||
+    !/^\d{13}\.[a-f0-9]{64}$/.test(ticket)
+  )
+    return -1;
+  const [expires, mac] = ticket.split(".");
+  if (
+    Number(expires) < Date.now() ||
+    !equal(mac, sign("login." + expires + "." + nonce))
+  )
+    return -1;
+  return config()
+    .hashes.map((hash) =>
+      equal(
+        proof,
+        createHmac("sha256", Buffer.from(hash, "hex"))
+          .update("biblioteca.login.v1." + nonce)
+          .digest("hex"),
+      ),
+    )
+    .indexOf(true);
 }
 export const age = 60 * 60 * 24 * 30;
 const sign = (s: string) =>

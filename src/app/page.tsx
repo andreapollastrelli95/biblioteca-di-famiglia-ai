@@ -30,6 +30,7 @@ import {
   Feather,
   X,
 } from "lucide-react";
+import { accessProof } from "@/lib/proof";
 import { api, download, file, type Save, type Update } from "@/lib/client";
 import { empty, type Book, type Session } from "@/lib/schema";
 import { norm, related, mmss, split } from "@/lib/reading";
@@ -111,7 +112,10 @@ function Login({
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
-            await start(String(new FormData(e.currentTarget).get("code")));
+            const input = e.currentTarget.querySelector("input")!;
+            const code = input.value;
+            input.value = "";
+            await start(code);
             setBusy(false);
           }}
         >
@@ -125,7 +129,7 @@ function Login({
             <KeyRound size={20} />
             <input
               autoComplete="current-password"
-              name="code"
+              autoCapitalize="characters"
               id="code"
               placeholder="Il tuo codice"
               required
@@ -263,7 +267,8 @@ export default function App() {
   }, []);
   async function start(code: string) {
     try {
-      await api("login", { code });
+      const { nonce } = await api<{ nonce: string }>("challenge", {});
+      await api("login", { nonce, proof: await accessProof(code, nonce) });
       ready(await api("library"));
       if ("BroadcastChannel" in window) bus.current?.postMessage("cambio");
     } catch (e) {

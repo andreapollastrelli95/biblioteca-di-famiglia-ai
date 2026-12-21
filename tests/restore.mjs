@@ -96,15 +96,13 @@ try {
       return c.toDataURL("image/jpeg").split(",")[1];
     }),
   );
-  await p
-    .locator('input[accept*="heic"]')
-    .setInputFiles(
-      photos.map((img, i) => ({
-        name: i + ".jpg",
-        mimeType: "image/jpeg",
-        buffer: Buffer.from(img, "base64"),
-      })),
-    );
+  await p.locator('input[accept*="heic"]').setInputFiles(
+    photos.map((img, i) => ({
+      name: i + ".jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(img, "base64"),
+    })),
+  );
   await p.locator(".preview").nth(1).waitFor();
   await click("Elabora libro");
   await p.getByText("Controlla i dati").waitFor({ timeout: 45000 });

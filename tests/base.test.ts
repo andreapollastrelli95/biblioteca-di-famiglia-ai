@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fresh, project } from "../src/lib/schema";
-import { digest, identify, token, verify } from "../src/lib/access";
+import { accessProof } from "../src/lib/proof";
+import {
+  digest,
+  issueChallenge,
+  identify,
+  token,
+  verify,
+} from "../src/lib/access";
 import { extract, isbn, norm } from "../src/lib/reading";
 import { mp3 } from "../src/lib/voice";
 test("separa preferenze, note e cronologia", () => {
@@ -9,7 +16,7 @@ test("separa preferenze, note e cronologia", () => {
   db.profiles[1].queries = ["riservato"];
   assert(!JSON.stringify(project(db, 0)).includes("riservato"));
 });
-test("codici e cookie non intercambiabili", () => {
+test("codici e cookie non intercambiabili", async () => {
   process.env.FAMILY_CONFIG = Buffer.from(
     JSON.stringify({
       names: ["A", "B"],
@@ -18,8 +25,12 @@ test("codici e cookie non intercambiabili", () => {
       gift: "",
     }),
   ).toString("base64");
-  assert.equal(identify("xy-z"), 1);
-  assert.equal(identify("123"), -1);
+  const { nonce, ticket } = issueChallenge();
+  const proof = await accessProof("xy-z", nonce);
+  assert.equal(identify(nonce, proof, ticket), 1);
+  assert.equal(identify(nonce, proof, issueChallenge().ticket), -1);
+  assert.equal(identify(nonce, await accessProof("123", nonce), ticket), -1);
+  assert.equal(identify(nonce, proof), -1);
   const s = token(1);
   assert.equal(verify(s), 1);
   assert.equal(verify("0" + s.slice(1)), -1);
