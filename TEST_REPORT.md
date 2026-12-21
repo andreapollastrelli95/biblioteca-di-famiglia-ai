@@ -8,8 +8,14 @@
 - Schema SQL alternativo verificato in PGlite con ruoli simulati, tre utenti e due famiglie. RLS su schede, profili e oggetti, rifiuto dell’accesso anonimo e delle scritture tra famiglie. Integrazione Supabase reale NON VERIFICATA.
 - Indirizzo di produzione e risorse pubbliche raggiungibili. API file e stato rifiutano visitatori anonimi. Login cloud e persistenza Blob NON VERIFICATI finché manca la configurazione privata. QR letto dal rendering del PDF A5 e dal PNG, confronto esatto con URL HTTPS. Nessun token o codice nel QR.
 
+## Ultime verifiche sul codice 1c88d36
+- [Seconda esecuzione GitHub Actions](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50871798348) riuscita su questo commit, inclusi Chromium e WebKit.
+- Secondo deploy READY. Browser anonimo su URL stabile, HTTP 200 sulla pagina, manifest, icona e worker. Risposte private no-store, 401 su file e stato e 503 sul catalogo per configurazione assente. QR ricontrollato. Nessun login di produzione dichiarato.
+- Avvio Windows su loopback. Provati accesso e logout sui due profili locali senza scrivere dati né consumare la dedica.
+- Ripristino su archivio locale vuoto da ZIP sintetico, confronto delle schede, dei progressi e delle impronte di entrambe le tracce superato. Confermati errore 409 su revisione obsoleta, riconoscimento del fronte e del retro sintetici, livello 2, anteprima di due analisi JSON prima del salvataggio. Codifica e riproduzione della traccia breve provate. Qualità del dialogo NON VERIFICATA.
+
 ## Prove mancanti
-NON VERIFICATI iPhone fisico, Android reale, installazione, modalità automobile, Bluetooth, schermo bloccato, HEIC reale, fronte e retro distinti, barcode fisico, scansioni PDF multipagina, anteprima ambigua reale, audio prolungato, ripristino completo su archivio vuoto, prestazioni sotto carico e conflitti tra scritture in produzione. Nessuna prova API Gemini, esaurimento quote o ripartenza di un worker autonomo. La voce non ha ricevuto una valutazione umana.
+NON VERIFICATI iPhone fisico, Android reale, installazione, modalità automobile, Bluetooth, schermo bloccato, HEIC reale, barcode fisico, scansioni PDF multipagina, anteprima ambigua reale, audio prolungato, prestazioni sotto carico e conflitti tra scritture in produzione. Nessuna prova API Gemini, esaurimento quote o ripartenza di un worker autonomo. La voce non ha ricevuto una valutazione umana.
 
 ## Autovalutazione tecnica
 Stime di copertura e qualità della versione provata, non misure dei fornitori. Lo zero AI indica funzione non disponibile. L’obiettivo 95 non è raggiunto.
