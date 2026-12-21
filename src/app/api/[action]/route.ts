@@ -89,6 +89,8 @@ async function handle(req: NextRequest) {
     return fail("Origine non valida.", 403);
   if (Number(req.headers.get("content-length")) > 3800000)
     return fail("File troppo grande.", 413);
+  if (!process.env.FAMILY_CONFIG && (act === "library" || act === "login"))
+    return fail("Accessi non ancora configurati.", 503);
   if (post && ["login", "logout"].includes(act)) {
     const logout = act === "logout";
     if (
@@ -137,6 +139,17 @@ async function handle(req: NextRequest) {
         503,
       );
     }
+  }
+  if (act === "restore-audio" && post) {
+    const bytes = Buffer.from(await req.arrayBuffer());
+    if (
+      bytes.length > 2500000 ||
+      bytes.length < 12 ||
+      bytes[0] !== 255 ||
+      (bytes[1] & 224) !== 224
+    )
+      return fail("Traccia non valida.");
+    return json({ id: await asset(bytes, "mp3") });
   }
   if (act === "cover" && post) {
     const bytes = Buffer.from(await req.arrayBuffer());
@@ -220,7 +233,10 @@ async function handle(req: NextRequest) {
       )
     )
       return fail("Ripristino solo per aggiunta. Nessun dato eliminato.", 409);
-    if (new Set(next.books.map((b) => b.id)).size !== next.books.length)
+    if (
+      new Set(next.books.map((b) => b.id)).size !== next.books.length ||
+      new Set(next.diary.map((d) => d.id)).size !== next.diary.length
+    )
       return fail("ID duplicati.");
     for (const b of next.books)
       b.by = db.books.find((old) => old.id === b.id)?.by ?? user;

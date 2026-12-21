@@ -1,0 +1,349 @@
+import { chromium, webkit } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
+import assert from "node:assert/strict";
+import { randomBytes, createHash } from "node:crypto";
+import { spawn } from "node:child_process";
+import { mkdirSync, existsSync } from "node:fs";
+
+const id = "qa-" + randomBytes(8).toString("hex");
+const codes = [
+  randomBytes(12).toString("hex"),
+  randomBytes(12).toString("hex"),
+];
+const cfg = {
+  key: randomBytes(42).toString("hex"),
+  names: ["Lettore", "Ospite"],
+  hashes: codes.map((c) =>
+    createHash("sha256").update(c.toUpperCase()).digest("hex"),
+  ),
+  gift: "Un piccolo dono per chi ama leggere.",
+};
+const base = "http://127.0.0.1:39171";
+mkdirSync("tmp", { recursive: true });
+const child = spawn(
+  process.execPath,
+  [
+    "node_modules/next/dist/bin/next",
+    "start",
+    "-H",
+    "127.0.0.1",
+    "-p",
+    "39171",
+  ],
+  {
+    stdio: ["ignore", "pipe", "inherit"],
+    env: {
+      ...process.env,
+      LOCAL_ARCHIVE: "1",
+      TEST_STORAGE: id,
+      FAMILY_CONFIG: Buffer.from(JSON.stringify(cfg)).toString("base64"),
+    },
+  },
+);
+const log = (...s) => console.log(...s);
+let browser, p;
+const shot = async (n) =>
+  p.screenshot({ path: "tmp/" + n + ".png", fullPage: true });
+const click = async (name) =>
+  p.getByRole("button", { name, exact: true }).first().click();
+const wait = (t) => p.getByText(t, { exact: true }).first().waitFor();
+const login = async (i) => {
+  await p.getByLabel("Codice personale", { exact: true }).fill(codes[i]);
+  await click("Entra in biblioteca");
+};
+const errors = [];
+async function setup(b, width, height) {
+  browser = await b.launch({ headless: true });
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    locale: "it-IT",
+  });
+  p = await ctx.newPage();
+  p.setDefaultTimeout(13000);
+  p.on("pageerror", (e) => {
+    errors.push(e.message);
+    log("PAGE", e.message.slice(0, 320));
+  });
+  p.on("console", (m) => {
+    if (m.type() === "error") log(m.text().slice(0, 200));
+  });
+  p.on("response", (r) => {
+    if (r.status() >= 400 && r.status() !== 401)
+      log("HTTP", r.status(), r.url().slice(0, 100));
+  });
+  await p.goto(base);
+  await wait("Bentornato");
+  await p.evaluate(() => document.fonts.ready);
+}
+const overflow = async () =>
+  assert(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+const axe = async (label) => {
+  const r = await new AxeBuilder({ page: p })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  log(
+    "AXE",
+    label,
+    JSON.stringify(
+      r.violations.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)]),
+    ),
+  );
+};
+try {
+  let ready = false;
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(base)).ok) {
+        ready = true;
+        break;
+      }
+    } catch {}
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  assert(ready);
+  for (const path of ["library", "file", "status"])
+    assert.equal((await fetch(base + "/api/" + path)).status, 401);
+  assert.equal(
+    (await fetch(base + "/api/library", { method: "POST" })).status,
+    403,
+  );
+  await setup(chromium, 1360, 820);
+  await shot("desktop");
+  await axe("accesso");
+  await login(0);
+  await wait("Il primo scaffale");
+  await shot("home");
+  await axe("home");
+  await click("Aggiungi un libro");
+  await p.getByLabel("Titolo", { exact: true }).fill("Le parole e il mare");
+  await p.getByLabel("Autore", { exact: true }).fill("Autore di prova");
+  await p
+    .locator("textarea")
+    .fill(
+      "La memoria del mare conserva le tracce dei marinai. Le storie del viaggio abbracciano la memoria e il paesaggio. La biblioteca raccoglie storie e parole che sanno di mare.",
+    );
+  await p.getByRole("checkbox").uncheck();
+  await click("Elabora libro");
+  await wait("Controlla i dati");
+  await click("Salva in biblioteca");
+  await wait("Passaggi essenziali");
+  assert(existsSync("tmp/" + id + "/catalogo-v1.json"));
+  await shot("detail");
+  const db = await (await p.request.get(base + "/api/library")).json();
+  assert.equal(db.books.length, 1);
+  const b = db.books[0];
+  assert(b.audio);
+  const mp = await p.request.get(base + "/api/file?id=" + b.audio + ".mp3", {
+    headers: { Range: "bytes=0-127" },
+  });
+  assert.equal(mp.status(), 206);
+  assert.equal((await mp.body()).length, 128);
+  await p.getByRole("button", { name: /Ascolta ·/ }).click();
+  await p.waitForFunction(
+    () => document.querySelector("audio")?.currentTime > 1.3,
+  );
+  await click("Pausa");
+  await p.waitForTimeout(500);
+  const saved = await (await p.request.get(base + "/api/library")).json();
+  assert(saved.me.states[b.id].time > 1);
+  await p.reload();
+  await p.getByText(/Continua ad ascoltare/).click();
+  await p.waitForFunction(
+    () => document.querySelector("audio")?.currentTime > 1,
+  );
+  await click("Pausa");
+  await p.waitForTimeout(500);
+  await click("Chiudi lettore");
+  await p.waitForTimeout(500);
+  log("OK audio, pausa, ripresa e Range");
+  await click("Biblioteca");
+  await p.getByText(b.title, { exact: true }).first().click();
+  await p.getByText("Appunti privati").click();
+  await p.getByLabel("Visibili solo a te").fill("Nota di collaudo privata");
+  await click("Salva appunti");
+  await wait("Salvato");
+  await click("Impostazioni");
+  const downloaded = p.waitForEvent("download");
+  await click("Scarica backup");
+  const archive = await downloaded;
+  await archive.saveAs("tmp/qa.zip");
+  await p.getByText(/Download richiesto\./).waitFor();
+  await click("Esci dalla biblioteca");
+  await wait("Bentornato");
+  assert.equal(
+    (await p.request.get(base + "/api/file?id=" + b.audio + ".mp3")).status(),
+    401,
+  );
+  await login(1);
+  await wait("Apri la tua biblioteca");
+  await shot("gift");
+  await click("Apri la tua biblioteca");
+  await wait("Ultimi libri aggiunti");
+  await p.waitForTimeout(500);
+  const other = await (await p.request.get(base + "/api/library")).json();
+  assert.equal(other.me.opened, true);
+  assert(!JSON.stringify(other).includes("Nota di collaudo privata"));
+  assert.equal((await p.request.get(base + "/api/status")).status(), 404);
+  await p.reload();
+  await wait("Ultimi libri aggiunti");
+  await click("Bibliotecario");
+  await p.getByLabel("Domanda").fill("memoria");
+  await click("Cerca");
+  await p
+    .locator("article strong")
+    .filter({ hasText: b.title })
+    .first()
+    .waitFor();
+  log("OK login, regalo una volta, separazione, ricerca e logout");
+  await browser.close();
+  const mobile = process.env.TEST_ENGINE === "chromium" ? chromium : webkit;
+  await setup(mobile, 390, 844);
+  await shot("mobile");
+  await overflow();
+  await login(0);
+  await wait("Ultimi libri aggiunti");
+  await shot("phone");
+  await overflow();
+  await click("Aggiungi");
+  await wait("Elabora libro");
+  await overflow();
+  await shot("scanner");
+  await browser.close();
+  log("OK 390x844", mobile.name());
+  await setup(chromium, 390, 844);
+  await login(0);
+  await wait("Ultimi libri aggiunti");
+  await click("Aggiungi");
+  const photo = await p.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 760;
+    c.height = 990;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 760, 990);
+    ctx.fillStyle = "black";
+    ctx.font = "bold 63px Georgia";
+    ctx.fillText("IL VIAGGIO", 110, 300);
+    ctx.font = "44px Georgia";
+    ctx.fillText("Autore di prova", 110, 510);
+    return c.toDataURL("image/jpeg").split(",")[1];
+  });
+  const image = {
+    name: "copertina.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(photo, "base64"),
+  };
+  await p.getByRole("checkbox").uncheck();
+  await p.locator('input[accept*="heic"]').setInputFiles(image);
+  await p.locator(".preview").waitFor();
+  await click("Elabora libro");
+  await p.getByText("Controlla i dati").waitFor({ timeout: 45000 });
+  assert.match(
+    await p.getByLabel("Titolo", { exact: true }).inputValue(),
+    /viaggio/i,
+  );
+  await click("Salva in biblioteca");
+  await wait("La scheda del libro");
+  const fresh = await (await p.request.get(base + "/api/library")).json();
+  assert.equal(fresh.books.length, 2);
+  assert(fresh.books[0].cover);
+  log("OK foto OCR e audio");
+  await click("Aggiungi materiali");
+  await p.getByRole("checkbox").uncheck();
+  await p
+    .locator('input[accept*="heic"]')
+    .setInputFiles(
+      Array.from({ length: 5 }, (_, i) => ({
+        ...image,
+        name: "pagina" + i + ".jpg",
+      })),
+    );
+  await p.locator(".preview").nth(4).waitFor();
+  await click("Elabora libro");
+  await p.getByText("Controlla i dati").waitFor({ timeout: 60000 });
+  await click("Salva in biblioteca");
+  await wait("Passaggi essenziali");
+  const changed = await (await p.request.get(base + "/api/library")).json();
+  assert.equal(changed.books[0].history.length, 1);
+  log("OK aggiunta incrementale di cinque immagini");
+  await click("Aggiungi");
+  await p.getByRole("checkbox").uncheck();
+  const stream =
+    "BT /F1 14 Tf 50 700 Td (Indice di un libro di prova. Capitolo primo. Le radici delle piante.) Tj ET";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 640 780] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream",
+  ];
+  let pdf = "%PDF-1.4\n",
+    index = "xref\n0 6\n0000000000 65535 f \n";
+  for (let i = 0; i < objects.length; i++) {
+    index += String(pdf.length).padStart(10, "0") + " 00000 n \n";
+    pdf += i + 1 + " 0 obj\n" + objects[i] + "\nendobj\n";
+  }
+  pdf +=
+    index +
+    "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" +
+    pdf.length +
+    "\n%%EOF\n";
+  await p
+    .locator('input[accept*="pdf"]')
+    .setInputFiles({
+      name: "indice.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(pdf),
+    });
+  await p.getByText("Inserisci dati o incolla un testo").click();
+  await p.getByLabel("Titolo", { exact: true }).fill("Botanica");
+  await click("Elabora libro");
+  await wait("Controlla i dati");
+  assert(
+    (
+      await p.getByLabel("Testo riconosciuto", { exact: true }).inputValue()
+    ).includes("radici"),
+  );
+  await click("Salva in biblioteca");
+  await wait("Passaggi essenziali");
+  log("OK PDF, indice");
+  await click("Impostazioni");
+  p.once("dialog", (d) => d.accept());
+  await p.locator('input[accept=".zip"]').setInputFiles("tmp/qa.zip");
+  await p.getByText(/Ripristino completato/).waitFor();
+  log("OK backup ZIP e ripristino senza duplicati");
+  await click("Bibliotecario");
+  await p.getByLabel("Domanda").fill("viaggio memoria");
+  await click("Cerca");
+  await p.locator("article strong").nth(1).waitFor();
+  log("OK ricerca su più libri");
+  await click("Aggiungi");
+  await p.getByRole("checkbox").uncheck();
+  await p.getByLabel("Titolo", { exact: true }).fill(b.title);
+  await click("Elabora libro");
+  await wait("Già in biblioteca · Apri scheda");
+  log("OK duplicati");
+  await p.goto(base);
+  await wait("Ultimi libri aggiunti");
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.context().setOffline(true);
+  await p.reload();
+  await wait("La biblioteca è offline");
+  log("OK pagina offline");
+  assert.equal(errors.length, 0);
+  log("E2E OK");
+} catch (e) {
+  console.error(String(e).slice(0, 800));
+  if (p && !p.isClosed()) {
+    await shot("issue");
+    log((await p.locator("body").innerText()).slice(-680));
+  }
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  child.kill();
+}

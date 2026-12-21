@@ -3,11 +3,14 @@ import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { digest } from "./access";
 import { archive, fresh, type Archive } from "./schema";
 export const local = !process.env.VERCEL && process.env.LOCAL_ARCHIVE === "1";
+const folder = process.env.TEST_STORAGE?.match(/^qa-[a-z0-9]+$/)
+  ? "tmp/" + process.env.TEST_STORAGE + "/"
+  : "private/db/";
 export class Conflict extends Error {}
 export async function read(name: string) {
   if (local) {
     try {
-      const data = await readFile("private/db/" + name);
+      const data = await readFile(folder + name);
       return { data, etag: digest(data) };
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
@@ -29,10 +32,10 @@ export async function write(
   etag?: string,
 ) {
   if (local) {
-    await mkdir("private/db", { recursive: true });
+    await mkdir(folder, { recursive: true });
     const existing = await read(name);
     if (existing?.etag !== etag) throw new Conflict();
-    const path = "private/db/" + name;
+    const path = folder + name;
     await writeFile(path + ".new", data);
     await rename(path + ".new", path);
   } else {

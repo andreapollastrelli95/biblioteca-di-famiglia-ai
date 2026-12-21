@@ -34,3 +34,9 @@ public/runtime/
 .idea/
 supabase/.temp/
 !public/salone.webp
+.vercel
+.env*
+!.env.example
+!public/icon-192.png
+!public/icon-512.png
+!public/icon-180.png

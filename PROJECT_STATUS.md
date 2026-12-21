@@ -1,4 +1,4 @@
 # Stato
-Fasi 0–2 parziali, stima 22% per le API coperte dai primi test.
-Archivio privato e sessioni, sorgenti del motore di lettura, estrazione, ISBN e MP3. Nessun deploy.
-In corso: Completare interfaccia e prove end-to-end. Verificare configurazione Vercel.
+Fasi 1–7 parziali · circa 50% per il nucleo privato e le funzioni non generative.
+PWA, scanner locale, MP3, ricerca con estratti, diario, backup, accessi e introduzione. Vercel predisposto. La configurazione sensibile online è sospesa in attesa di autorizzazione.
+In corso: Completare prove estese, pubblicare solo sorgenti controllati e verificare URL. Nessun caricamento di configurazioni private senza consenso.
