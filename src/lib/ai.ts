@@ -171,26 +171,74 @@ export function cards(text: string) {
   }
   return out.slice(0, 5);
 }
+// Rifiuta esempi di formato, domande senza risposta e risposte duplicate.
+// Se il modello non rispetta la struttura, crea esercizi verificabili nel testo.
+export function reviewDialogue(generated: string, material: string) {
+  const parsed = cards(generated).filter(
+    ({ q, a }) =>
+      !/^domanda\s*\d*\?$/i.test(q) &&
+      !/^risposta(\s+breve)?[.!]?$/i.test(a) &&
+      !a.endsWith("?"),
+  );
+  if (new Set(parsed.map((x) => x.a.toLowerCase())).size >= 2) {
+    return {
+      guided: false,
+      text: parsed.map(({ q, a }) => q + " " + a).join("\n"),
+    };
+  }
+  const questions: string[] = [];
+  const seen = new Set<string>();
+  const sentences = material
+    .split(/(?<=[.!?…])\s+|\n+/u)
+    .filter((s) => s.trim().length > 20);
+  for (const sentence of sentences) {
+    const parts = sentence.replace(/[?«»]/g, "").trim().split(/\s+/);
+    if (parts.length < 4) continue;
+    const n = Math.max(2, Math.min(7, Math.floor(parts.length / 2)));
+    const start = parts.slice(0, n).join(" ");
+    const end = parts.slice(n, n + 26).join(" ");
+    if (
+      start.length > 145 ||
+      end.length < 3 ||
+      end.length > 360 ||
+      seen.has(start) ||
+      seen.has(end)
+    )
+      continue;
+    seen.add(start);
+    seen.add(end);
+    questions.push("Come prosegue «" + start + "»? " + end);
+    if (questions.length === 3) break;
+  }
+  return {
+    guided: true,
+    text:
+      questions.join("\n") ||
+      "A quale passaggio possiamo tornare? " +
+        material.slice(0, 270).replaceAll("\n", " "),
+  };
+}
+
 export const steps = [
   [
     "Sintesi",
-    "Riassumi il brano in italiano in un breve paragrafo. Apri con l'idea centrale. Conserva nomi, fatti e relazioni causali. Usa al massimo cinque frasi.",
-    185,
+    "Riassumi in due frasi in italiano. Mantieni i nomi, i numeri e le intenzioni esatte del testo.",
+    130,
   ],
   [
     "Approfondimento",
-    "Spiega in italiano perché i fatti o le idee del brano sono collegati. Distingui un fatto da una possibile interpretazione e indica un limite di ciò che sappiamo. Scrivi un solo paragrafo.",
-    190,
+    "Scegli un dettaglio del testo e spiega in due frasi perché è importante. Non aggiungere fatti.",
+    120,
   ],
   [
     "Mappa e insegnamenti",
-    "Crea tre righe in italiano. Ogni riga contiene un concetto specifico del brano, un trattino e una sua possibile applicazione concreta nella vita quotidiana. Una riga per concetto.",
-    175,
+    "Indica due idee del testo. Per ciascuna proponi un gesto pratico. Una frase per riga.",
+    135,
   ],
   [
     "Flashcard e podcast",
-    "Scrivi in italiano tre domande con relative risposte per un dialogo radiofonico sul brano. Una coppia per riga. Formato esatto per ogni riga: Domanda? Risposta breve. Niente nomi dei parlanti, niente numerazione.",
-    215,
+    "Scrivi un dialogo radiofonico in italiano con due domande sul brano. Subito dopo ogni punto interrogativo scrivi la risposta sulla stessa riga. Due righe in tutto.",
+    160,
   ],
 ] as const;
 export async function study(
@@ -219,11 +267,13 @@ export async function study(
     if (signal.aborted) throw cancelled();
     if (value.length < 8)
       throw Error("Risposta insufficiente. Riprova da questa scheda.");
-    parts.push(value);
+    const review = i === 3 ? reviewDialogue(value, passage) : undefined;
+    parts.push(review?.text ?? value);
     if (i === 0 || i === steps.length - 1)
       await checkpoint({
         parts: [...parts],
         engine: engine.id,
+        guided: review?.guided,
         partial: passage !== raw,
         created: new Date().toISOString(),
       });

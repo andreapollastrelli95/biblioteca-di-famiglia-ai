@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   cards,
+  reviewDialogue,
   source,
   study,
   evidence,
@@ -86,6 +87,18 @@ test("studio interrompibile, ripresa e audio utilizzano i dati generati", async 
   assert(script(updated).includes(answers[0]));
   assert(dialogue(updated).includes("Una piena."));
   assert.equal(cards(answers[3]).length, 2);
+});
+test("domande incomplete diventano carte tratte dal brano", () => {
+  const broken = reviewDialogue(
+    "Domanda? Risposta\n1. Dove?\n2. Che fare?",
+    text,
+  );
+  assert(broken.guided);
+  const pairs = cards(broken.text);
+  assert.equal(pairs.length, 2);
+  for (const pair of pairs) assert(text.includes(pair.a));
+  const good = reviewDialogue("Dove? Al fiume.\nQuando? Al mattino.", text);
+  assert(!good.guided);
 });
 test("nessun inoltro a servizi esterni senza configurazione e consenso", async () => {
   const prev = process.env.AI_FREE_PROVIDER;

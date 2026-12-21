@@ -100,7 +100,15 @@ export function dialogue(
       )
       .filter(Boolean);
     return [
-      "Due voci in biblioteca. Un dialogo generato sul libro " + b.title,
+      ...(b.study.guided
+        ? [
+            "Due voci in biblioteca. Oggi leggiamo " +
+              b.title +
+              ". Qual è il tema della lettura?",
+            b.study.parts[0].slice(0, 650),
+            "Torniamo al testo e completiamo insieme le frasi.",
+          ]
+        : ["Due voci in biblioteca. Un dialogo generato sul libro " + b.title]),
       ...body,
     ];
   }

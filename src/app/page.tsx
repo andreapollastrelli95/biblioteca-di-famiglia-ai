@@ -530,7 +530,7 @@ export default function App() {
             )}
             {b.podcast && !safe && (
               <small>
-                {b.study?.parts[3]
+                {b.study?.parts[3] && !b.study.guided
                   ? "Dialogo generato dall’AI e letto a due tonalità."
                   : "Ripasso con domande guidate ed estratti letti a due tonalità."}
               </small>

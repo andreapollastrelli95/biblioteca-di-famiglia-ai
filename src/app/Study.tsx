@@ -4,6 +4,7 @@ import {
   cards,
   lines,
   source,
+  sample,
   study,
   system,
   provider,
@@ -226,6 +227,10 @@ export function StudyPanel({
             · Verifica i dettagli sulle fonti. Le interpretazioni possono essere
             imprecise.
           </p>
+          <details>
+            <summary>Confronta con il testo usato</summary>
+            <p className="quote">{sample(source(b))}</p>
+          </details>
           {parts[1] && (
             <details>
               <summary>Approfondimento</summary>
@@ -246,6 +251,12 @@ export function StudyPanel({
           {parts[3] && (
             <details>
               <summary>Flashcard, quiz e podcast</summary>
+              {b.study.guided && (
+                <p className="fine">
+                  Ripasso guidato con frasi del materiale originale. Il podcast
+                  affianca la sintesi AI a questo esercizio.
+                </p>
+              )}
               <Recall key={b.study.created} text={parts[3]} />
             </details>
           )}

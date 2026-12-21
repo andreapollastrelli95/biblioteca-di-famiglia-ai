@@ -7,6 +7,7 @@ export const studySchema = z.object({
   engine: z.enum(["locale", "cloudflare", "groq"]),
   parts: z.array(z.string().min(1).max(3200)).min(1).max(4),
   partial: z.boolean(),
+  guided: z.boolean().optional(),
   created: date,
 });
 export type Study = z.infer<typeof studySchema>;

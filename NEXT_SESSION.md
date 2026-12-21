@@ -1,2 +1,2 @@
 # Ripresa
-Verificare il ramo sviluppo/online-ai rispetto a origin. Accesso online attivo. Controllare i test del modello e il deployment successivo a 4dfe84b, documentare i risultati ed eseguire il passaggio lineare a main. Connettori esterni disattivati. Non trasmettere il contenuto della biblioteca a terzi. Leggere AGENTS e HANDOFF.
+Verificare origin e il ramo sviluppo/online-ai. Pubblicare l’ultima correzione solo sul progetto dedicato, controllare CI, URL, revisione Blob, i due profili senza apertura, QR e configurazione. Aggiornare i report e completare l’integrazione lineare in main. Non inserire dati dimostrativi in produzione. Consultare AGENTS, HANDOFF e SETUP.
