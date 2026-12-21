@@ -1,3 +1,33 @@
+.study {
+  margin-block: 1.5rem;
+  border-inline-start: 3px solid var(--bronze);
+}
+.study .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.study .branches {
+  list-style: none;
+  padding-inline-start: 1rem;
+}
+.branches li {
+  position: relative;
+  border-left: 1px solid var(--bronze);
+  padding: 0.75rem 1.5rem;
+}
+.branches li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.55rem;
+  width: 1rem;
+  border-top: 1px solid var(--bronze);
+}
+.study article {
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
 * {
   box-sizing: border-box;
 }

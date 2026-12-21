@@ -24,3 +24,5 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium webkit
       - run: node tests/browser.mjs
       - run: node tests/restore.mjs
+      - if: github.event_name == 'push'
+        run: node tests/public-cloud.mjs

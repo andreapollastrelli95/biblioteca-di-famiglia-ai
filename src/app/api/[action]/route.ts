@@ -1,3 +1,4 @@
+import { external, complete } from "@/lib/cloud-ai";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -62,6 +63,7 @@ async function catalog(q: string) {
     author: (x.author_name || []).slice(0, 2).join(", ").slice(0, 340),
     isbn: code,
     source: "https://openlibrary.org" + x.key,
+    work: x.key,
     publisher: "",
     year: "",
     pages: "",
@@ -155,6 +157,45 @@ async function handle(req: NextRequest) {
   if (user < 0) return fail("Accedi alla biblioteca.", 401);
   if (post && limited("write" + user, 75))
     return fail("Attendi un minuto e riprova.", 429);
+  if (act === "generate" && post) {
+    if (!external()) return fail("Servizio non attivo.", 403);
+    if (limited("ai", 8)) return fail("Attendi un minuto.", 429);
+    const result = await complete(await req.json());
+    return result.text
+      ? json({ text: result.text })
+      : fail("Servizio non disponibile.", result.status);
+  }
+  if (act === "description" && post) {
+    const work = z
+      .string()
+      .regex(/^\/works\/OL\d{1,13}W$/)
+      .parse((await req.json()).work);
+    if (limited("description", 1, 1100))
+      return fail("Attendi due secondi e riprova.", 429);
+    try {
+      const response = await fetch("https://openlibrary.org" + work + ".json", {
+        headers,
+        signal: AbortSignal.timeout(6200),
+        next: { revalidate: 86400 },
+      });
+      if (!response.ok) return json({ description: "" });
+      const doc = await response.json();
+      const raw =
+        typeof doc.description === "string"
+          ? doc.description
+          : doc.description?.value;
+      const description =
+        typeof raw === "string"
+          ? raw
+              .replace(/<[^>]*>/g, "")
+              .trim()
+              .slice(0, 3200)
+          : "";
+      return json({ description });
+    } catch {
+      return json({ description: "" });
+    }
+  }
   if (act === "catalog" && post) {
     const q = z
       .string()
@@ -244,7 +285,14 @@ async function handle(req: NextRequest) {
   const { db, etag } = await load();
   const { names, gift } = config();
   if (act === "library" && !post)
-    return json({ ...project(db, user), user, names, gift, local });
+    return json({
+      ...project(db, user),
+      user,
+      names,
+      gift,
+      local,
+      remote: external(),
+    });
   if (!post) return fail("Metodo non valido.", 405);
   const data = await req.json();
   if (data.rev !== db.rev) throw new Conflict();
@@ -291,7 +339,14 @@ async function handle(req: NextRequest) {
   }
   db.rev++;
   await save(db, etag);
-  return json({ ...project(db, user), user, names, gift, local });
+  return json({
+    ...project(db, user),
+    user,
+    names,
+    gift,
+    local,
+    remote: external(),
+  });
 }
 async function safe(req: NextRequest) {
   try {

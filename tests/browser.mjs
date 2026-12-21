@@ -126,7 +126,7 @@ try {
     .fill(
       "La memoria del mare conserva le tracce dei marinai. Le storie del viaggio abbracciano la memoria e il paesaggio. La biblioteca raccoglie storie e parole che sanno di mare.",
     );
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   await click("Elabora libro");
   await wait("Controlla i dati");
   await click("Salva in biblioteca");
@@ -193,7 +193,7 @@ try {
   await p.reload();
   await wait("Ultimi libri aggiunti");
   await click("Bibliotecario");
-  await p.getByLabel("Domanda").fill("memoria");
+  await p.getByLabel("Domanda", { exact: true }).fill("memoria");
   await click("Cerca");
   await p
     .locator("article strong")
@@ -239,7 +239,7 @@ try {
     mimeType: "image/jpeg",
     buffer: Buffer.from(photo, "base64"),
   };
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   await p.locator('input[accept*="heic"]').setInputFiles(image);
   await p.locator(".preview").waitFor();
   await click("Elabora libro");
@@ -255,7 +255,7 @@ try {
   assert(fresh.books[0].cover);
   log("OK foto OCR e audio");
   await click("Aggiungi materiali");
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   await p.locator('input[accept*="heic"]').setInputFiles(
     Array.from({ length: 5 }, (_, i) => ({
       ...image,
@@ -271,7 +271,7 @@ try {
   assert.equal(changed.books[0].history.length, 1);
   log("OK aggiunta incrementale di cinque immagini");
   await click("Aggiungi");
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   const stream =
     "BT /F1 14 Tf 50 700 Td (Indice di un libro di prova. Capitolo primo. Le radici delle piante.) Tj ET";
   const objects = [
@@ -315,12 +315,12 @@ try {
   await p.getByText(/Ripristino completato/).waitFor();
   log("OK backup ZIP e ripristino senza duplicati");
   await click("Bibliotecario");
-  await p.getByLabel("Domanda").fill("viaggio memoria");
+  await p.getByLabel("Domanda", { exact: true }).fill("viaggio memoria");
   await click("Cerca");
   await p.locator("article strong").nth(1).waitFor();
   log("OK ricerca su più libri");
   await click("Aggiungi");
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   await p.getByLabel("Titolo", { exact: true }).fill(b.title);
   await click("Elabora libro");
   await wait("Già in biblioteca · Apri scheda");

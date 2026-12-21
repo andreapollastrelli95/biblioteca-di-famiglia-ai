@@ -3,7 +3,16 @@ const short = z.string().max(350),
   date = z.iso.datetime(),
   id = z.uuid();
 const pointer = z.string().regex(/^[a-f0-9]{64}$/);
+export const studySchema = z.object({
+  engine: z.enum(["locale", "cloudflare", "groq"]),
+  parts: z.array(z.string().min(1).max(3200)).min(1).max(4),
+  partial: z.boolean(),
+  created: date,
+});
+export type Study = z.infer<typeof studySchema>;
 const edition = z.object({
+  description: z.string().max(3200).optional(),
+  study: studySchema.optional(),
   title: short.min(1),
   author: short,
   isbn: short,
@@ -92,6 +101,7 @@ export type Session = View & {
   names: string[];
   gift: string;
   local: boolean;
+  remote?: "cloudflare" | "groq";
 };
 export const archive = shared.extend({
   profiles: z.tuple([profile, profile]),

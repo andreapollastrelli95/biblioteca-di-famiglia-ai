@@ -1,3 +1,4 @@
+import { Chat } from "./Study";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -260,11 +261,9 @@ export default function Explore({
       )}
       {page === "Il Bibliotecario" && (
         <>
-          <p>
-            Trova passaggi nei tuoi libri. La ricerca usa parole e fonti
-            archiviate. La chat generativa Gemini è disattivata.
-          </p>
           {select}
+          <Chat key={chosen.join(",")} s={s} books={subset} />
+          <h2>Trova un passaggio</h2>
           <form
             className="row"
             onSubmit={(e) => {
@@ -404,6 +403,7 @@ export default function Explore({
             <p>Seleziona almeno due opere per affiancare gli estratti.</p>
           ) : (
             <>
+              <Chat duel key={chosen.join(",")} s={s} books={subset} />
               <h2>Parole in comune</h2>
               <p>
                 {subset[0].topics
@@ -622,8 +622,12 @@ export default function Explore({
               <p>
                 {s.local ? "Archivio locale" : "Vercel Blob privato"} ·{" "}
                 {books.filter((b) => b.audio).length} audio ·{" "}
-                {books.filter((b) => !b.audio).length} in attesa. Gemini
-                disattivato, nessuna richiesta.
+                {books.filter((b) => !b.audio).length} in attesa.{" "}
+                {books.filter((b) => b.study?.parts.length === 4).length} schede
+                AI complete.{" "}
+                {s.remote
+                  ? "Provider facoltativo disponibile."
+                  : "IA sul dispositivo · nessuna API generativa esterna attiva."}
               </p>
               <button
                 className="chip"

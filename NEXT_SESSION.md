@@ -1,2 +1,2 @@
 # Ripresa
-Verificare origin e il ramo sviluppo/online-ai. Controllare il deployment sul solo progetto biblioteca-di-famiglia-ai e provare sessioni isolate, persistenza e QR senza consumare il primo accesso. Proseguire con AI gratuita preferibilmente sul dispositivo. Nessun documento a servizi esterni senza previa informativa.
+Verificare il ramo sviluppo/online-ai rispetto a origin. L’accesso online è attivo. Confermare i risultati della prova locale con node tests/local-model.mjs (scarica il modello pubblico), ottimizzare dimensioni e quota, aggiornare i documenti e distribuire solo su biblioteca-di-famiglia-ai. Connettori esterni disattivati. Non trasmettere il contenuto della biblioteca a terzi. Leggere AGENTS e HANDOFF.

@@ -81,7 +81,7 @@ try {
   });
   assert.equal(stale.status(), 409);
   await click("Aggiungi");
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   const photos = await p.evaluate(() =>
     ["LA COLLINA", "La montagna custodisce il bosco."].map((l, i) => {
       const c = document.createElement("canvas");
@@ -113,7 +113,7 @@ try {
   assert.match(latest.summary, /bosco/i);
   console.log("Fronte e retro sintetici, livello 2, controllo revisione OK");
   await click("Aggiungi");
-  await p.getByRole("checkbox").uncheck();
+  await p.getByRole("checkbox", { name: /Open Library/ }).uncheck();
   await p.locator('input[accept*="pdf"]').setInputFiles({
     name: "analisi.json",
     mimeType: "application/json",

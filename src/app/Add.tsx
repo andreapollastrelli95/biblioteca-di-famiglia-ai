@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { enrich, notice } from "./Study";
+import { source as studySource } from "@/lib/ai";
+import { useEffect, useRef, useState } from "react";
 import {
   Camera,
   Images,
@@ -17,7 +19,7 @@ type Photo = { url: string; raw: Blob; angle: number; crop: boolean };
 type Match = Pick<
   Book,
   "title" | "author" | "publisher" | "pages" | "year" | "isbn"
-> & { source: string };
+> & { source: string; work: string };
 const levels = [
   "Copertina o scheda",
   "Copertina e retro",
@@ -37,6 +39,10 @@ export default function Add({
   open: (b: Book) => void;
   generate: (s: Session, id: string) => Promise<Session | undefined>;
 }) {
+  const [auto, setAuto] = useState(false),
+    [voice, setVoice] = useState(true);
+  const processing = useRef<AbortController | null>(null);
+  useEffect(() => () => processing.current?.abort(), []);
   const [pics, setPics] = useState<Photo[]>([]),
     [files, setFiles] = useState<File[]>([]),
     [text, setText] = useState(""),
@@ -194,6 +200,7 @@ export default function Add({
           ),
           source,
           text: full,
+          description: previous?.description,
           ...extract(content),
           history: previous ? [...previous.history, previous].slice(-10) : [],
         };
@@ -210,7 +217,13 @@ export default function Add({
             if (choices.length === 1 && id)
               Object.assign(b, {
                 ...choices[0],
-                source: [...source, choices[0].source],
+                source: Array.from(
+                  new Set([
+                    ...source,
+                    choices[0].source,
+                    "https://openlibrary.org" + choices[0].work,
+                  ]),
+                ),
               });
             else if (choices.length) setMatches(choices);
             else
@@ -259,6 +272,25 @@ export default function Add({
         );
         list[0].cover = (await api<{ id: string }>("cover", jpg)).id;
       }
+      for (const b of list) {
+        const work = b.source.find((x) =>
+          /^https:\/\/openlibrary.org\/works\/OL\d+W$/.test(x),
+        );
+        if (lookup && work && !b.description) {
+          setBusy("Recupero della descrizione pubblica…");
+          const info = await api<{ description: string }>("description", {
+            work: new URL(work).pathname,
+          }).catch(() => null);
+          if (info?.description) {
+            b.description = info.description;
+            const extra = extract(info.description);
+            if (!b.summary) b.summary = extra.summary;
+            b.topics = Array.from(
+              new Set([...b.topics, ...extra.topics]),
+            ).slice(0, 10);
+          }
+        }
+      }
       for (const b of list)
         if (previous?.audio && script(previous) === script(b)) {
           b.audio = previous.audio;
@@ -275,13 +307,39 @@ export default function Add({
         ],
       });
       if (!result) return;
-      for (const b of list)
-        if (!b.audio) {
+      const task = new AbortController();
+      processing.current = task;
+      for (const b of list) {
+        if (task.signal.aborted) break;
+        if (auto && studySource(b).length >= 70) {
+          try {
+            result = await enrich(
+              result,
+              b,
+              "locale",
+              save,
+              generate,
+              setBusy,
+              task.signal,
+              voice,
+            );
+          } catch (e) {
+            setMessage(
+              "Libro salvato. " +
+                (e as Error).message +
+                " Apri la scheda per riprovare.",
+            );
+            setDrafts([]);
+            return;
+          }
+        } else if (voice && !b.audio) {
           setBusy("Libro salvato · preparazione della voce italiana…");
           const next = await generate(result, b.id);
           if (!next) break;
           result = next;
         }
+      }
+      processing.current = null;
       open(result.books.find((x) => x.id === list[0].id)!);
     } catch (e) {
       setMessage((e as Error).message);
@@ -469,6 +527,28 @@ export default function Add({
             />
             Cerca titolo o ISBN su Open Library
           </label>
+          <label className="row check">
+            <input
+              type="checkbox"
+              checked={auto}
+              onChange={() => setAuto(!auto)}
+            />
+            Genera anche la scheda AI sul dispositivo
+          </label>
+          {auto && (
+            <p className="fine">
+              {notice} È necessario un brano leggibile o una descrizione
+              pubblica.
+            </p>
+          )}
+          <label className="row check">
+            <input
+              type="checkbox"
+              checked={voice}
+              onChange={() => setVoice(!voice)}
+            />
+            Salva anche gli MP3
+          </label>
           <p className="fine">
             La famiglia vedrà copertina e testo estratto. Puoi usare solo
             materiali che hai diritto di condividere.
@@ -606,6 +686,14 @@ export default function Add({
         <div role="status" className="working">
           <span className="spin" />
           {busy}
+          {auto && (
+            <button
+              className="chip"
+              onClick={() => processing.current?.abort()}
+            >
+              Interrompi lo studio
+            </button>
+          )}
         </div>
       )}
       {message && <p role="alert">{message}</p>}

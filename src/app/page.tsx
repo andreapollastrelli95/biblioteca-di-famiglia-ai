@@ -35,6 +35,7 @@ import { api, download, file, type Save, type Update } from "@/lib/client";
 import { empty, type Book, type Session } from "@/lib/schema";
 import { norm, related, mmss, split } from "@/lib/reading";
 import Add from "./Add";
+import { StudyPanel, Chat } from "./Study";
 import Player from "./Player";
 import Explore from "./Explore";
 function Mark() {
@@ -479,6 +480,8 @@ export default function App() {
       "\n" +
       b.author +
       "\n\n" +
+      (b.study?.parts.join("\n\n") || "") +
+      "\n\n" +
       b.summary +
       "\n\n" +
       b.source.join("\n") +
@@ -520,7 +523,9 @@ export default function App() {
             )}
             {b.podcast && !safe && (
               <small>
-                Ripasso con domande guidate ed estratti letti a due tonalità.
+                {b.study?.parts[3]
+                  ? "Dialogo generato dall’AI e letto a due tonalità."
+                  : "Ripasso con domande guidate ed estratti letti a due tonalità."}
               </small>
             )}
             <div className="row wrap">
@@ -552,6 +557,9 @@ export default function App() {
             </div>
           </div>
         </div>
+        {!safe && (
+          <StudyPanel key={b.id} s={s} b={b} save={save} generate={generate} />
+        )}
         <h2>{b.summary ? "Passaggi essenziali" : "La scheda del libro"}</h2>
         {safe ? (
           <p>Estratti nascosti per evitare anticipazioni.</p>
@@ -580,6 +588,12 @@ export default function App() {
           <Camera />
           Aggiungi materiali
         </button>
+        {!safe && (
+          <details>
+            <summary>Parla con il libro</summary>
+            <Chat key={b.id} s={s} books={[b]} />
+          </details>
+        )}
         {!safe && sentence && topic && (
           <details>
             <summary>Quiz di memoria</summary>
@@ -609,6 +623,12 @@ export default function App() {
         )}
         <details>
           <summary>Materiali, fonti e versioni</summary>
+          {b.description && (
+            <>
+              <h3>Descrizione da Open Library</h3>
+              <p>{b.description}</p>
+            </>
+          )}
           <p>
             Inserito da {names[b.by]} il {date(b.added)} · Aggiornato il{" "}
             {date(b.updated)}

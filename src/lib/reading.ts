@@ -71,8 +71,10 @@ export function extract(text: string) {
       .join("\n") || text.slice(0, 800);
   return { topics, summary };
 }
-export function script(b: Pick<Book, "title" | "author" | "summary">) {
-  const lines = b.summary.split("\n");
+export function script(
+  b: Pick<Book, "title" | "author" | "summary" | "study">,
+) {
+  const lines = (b.study?.parts[0] || b.summary).split("\n");
   let chosen = "";
   for (const s of lines) {
     if (chosen && chosen.length + s.length > 980) break;
@@ -83,7 +85,25 @@ export function script(b: Pick<Book, "title" | "author" | "summary">) {
     .join(". ")
     .slice(0, 1500);
 }
-export function dialogue(b: Pick<Book, "title" | "summary" | "topics">) {
+export function dialogue(
+  b: Pick<Book, "title" | "summary" | "topics" | "study">,
+) {
+  if (b.study?.parts[3]) {
+    const body = b.study.parts[3]
+      .slice(0, 1420)
+      .replace(/\?\s+/g, "?\n")
+      .split(/\n+/)
+      .map((t) =>
+        t
+          .replace(/^(?:[AB]|Domanda|Risposta|Conduttore|Ospite)\s*:\s*/i, "")
+          .trim(),
+      )
+      .filter(Boolean);
+    return [
+      "Due voci in biblioteca. Un dialogo generato sul libro " + b.title,
+      ...body,
+    ];
+  }
   const lines = split(b.summary).filter((x) => x.length < 490);
   if (lines.length < 2) return [];
   const cues = [
