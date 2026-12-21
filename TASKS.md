@@ -13,6 +13,7 @@
 - [x] Confronto delle alternative, simulazione per 1.000 titoli, scansione del codice, istruzioni per la seconda postazione.
 
 ## Priorità successive
+- [ ] Verificare la possibilità di limitare il collegamento gestito a Blob alla sola produzione prima di attivare anteprime automatiche. Oggi la configurazione dei profili è solo in produzione e le API rifiutano gli altri ambienti Vercel.
 - [ ] Provare con smartphone fisici iOS e Android. Verificare installazione, memoria, durata della generazione, foto reali, HEIC, audio a schermo bloccato e sincronizzazione. Usare profili di prova fuori produzione per i flussi che consumano il regalo.
 - [ ] Migliorare l’italiano e la fedeltà. Misurare il numero di fatti errati, nomi, date e citazioni su estratti legittimi. Valutare un modello locale più grande solo su dispositivi adatti. Non usare dati personali per benchmark pubblici.
 - [ ] Valutare Cloudflare Free o Groq Free soltanto dopo verifica del piano, limiti, condizioni, configurazione sicura e consenso per eventuali contenuti da inviare. Nessuna API cloud generativa attiva.

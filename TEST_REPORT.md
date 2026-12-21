@@ -1,6 +1,26 @@
 # Collaudo del 21 dicembre 2026
 
-Codice funzionale fb32062. [Controlli del rilascio](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50883179358). Il commit successivo contiene i documenti di consegna.
+## Verifiche sulla versione 28e4358
+
+[Controlli GitHub](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50890757464) superati. [Versione Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/DMAUPKrNDfw6Ly55aCDnbpguBSPz) pronta e promossa sul [dominio del QR](https://biblioteca-di-famiglia-ai.vercel.app). La cartella di rilascio comprendeva 37 file del commit. Credenziali e contenuti privati esclusi.
+
+| Ambito | Verifica e risultato |
+|---|---|
+| Recupero | Copia originale su main pulita, identica a origin/main al commit 0eaf648. Confronto con fb32062 limitato alle consegne. Prima delle modifiche superati gli 11 test esistenti, build, tipi, lint, test browser Chromium, ripristino, SQL in memoria e controlli pubblici. |
+| Codice aggiornato | 14 test superati. Build, TypeScript, lint e audit delle dipendenze operative senza segnalazioni. CI con installazione pulita, Chromium, WebKit a 390 × 844, backup e ripristino. Nessuna violazione sui criteri Axe selezionati per ingresso e Home. Avviso del dizionario facoltativo di Tesseract, OCR riuscito. |
+| Sicurezza in ambiente isolato | Due invii contemporanei della stessa prova aprono una sola sessione. Rifiutati origini diverse, salvataggi con profilo errato e accessi amministrativi dal secondo profilo. Revoca verificata su una copia del cookie per catalogo e file. L’altra sessione rimane valida. La cache del service worker non contiene richieste API. |
+| Regalo in ambiente isolato | Una scrittura ordinaria non consuma il regalo. Una conferma interrotta lascia l’apertura da confermare. Dopo il nuovo tentativo la dedica non riappare al ricaricamento. Verifiche con un destinatario fittizio. |
+| Sincronizzazione e audio | Due contesti Chromium distinti, uno con profilo di emulazione Pixel. Una scheda aggiunta dal primo appare sul secondo al ripristino simulato della rete, senza ricaricare. Nessuna nuova versione da trasferire produce HTTP 204. Verificati intervalli iniziali e finali degli MP3, risposta 416, pausa e ripresa. |
+| Online dopo la promozione | Solo amministratore. Due accessi indipendenti, medesima proiezione e revisione del catalogo invariata prima e dopo il rilascio. Una copia della sessione revocata riceve 401, l’altra sessione resta valida. Controllo dell’accesso da modulo e della sincronizzazione con richieste limitate al dominio. Nessun accesso al profilo del destinatario e nessuna modifica al catalogo. Il registro delle sessioni è separato. |
+| Protezione online | GET anonime a catalogo, file e stato e POST anonime a catalogo, audio, generazione, copertina, ripristino audio, descrizione e ricerca respinte con 401 e no-store. Confrontati in locale i due codici e gli hash. Nessuna corrispondenza riservata nelle scansioni mirate di 316 oggetti Git raggiungibili al commit applicativo e di 57 file pubblici o compilati locali. |
+| QR, PWA e schermi | PDF renderizzato e PNG decodificati di nuovo dopo il rilascio. URL HTTPS corretto, senza parametri. Manifest, dimensioni effettive delle icone, service worker e pagina offline verificati. Nessun errore di installabilità riportato da Chromium. Home online senza eccedenze orizzontali a 320, 375, 390, 412, 768 e 1366 px. |
+| AI | Test reale del worker pubblicato durante il collaudo, invariato nel rilascio. Risposta numerica corretta su un esempio inventato senza POST. Prove controllate dei quattro salvataggi, della ripresa dalla terza parte, di cifre non presenti e di rimandi fuori intervallo. Nessun servizio di inferenza esterno attivato. |
+
+**Limiti.** Nessun iPhone o Android fisico, nessuna misura di memoria o durata dell’AI su smartphone. Il PC di sviluppo non è stato spento durante la prova. I controlli pubblici esterni e il backend Vercel non dipendono da un server domestico. I conflitti di revisione di questa versione sono stati provati fuori produzione. Il limite dei tentativi resta per istanza. Verifiche funzionali e controlli mirati non costituiscono una certificazione di sicurezza.
+
+## Cronologia del collaudo precedente
+
+Codice funzionale fb32062. [Controlli del rilascio precedente](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50883179358). Le prove seguenti si riferiscono a quella versione.
 
 ## Produzione
 

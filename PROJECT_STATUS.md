@@ -1,8 +1,8 @@
 # La Biblioteca di Famiglia AI · 21 dicembre 2026
 
-[Produzione](https://biblioteca-di-famiglia-ai.vercel.app) attiva. Versione applicativa [fb32062](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/fb32062e439f4bf1a6453deb0fba82c5b832542e). Il commit di consegna aggiorna soltanto documenti. Accessi e Blob privati verificati. Il server è indipendente dalla postazione di sviluppo. Nessun servizio a pagamento attivato. Supabase esistente invariato. Gemini disattivato. La generazione usa il dispositivo del lettore.
+[Produzione](https://biblioteca-di-famiglia-ai.vercel.app) attiva. Versione applicativa [28e4358](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/28e4358cd3d669c204a0261d82387d8ab86a0bd5). Accessi, revoca delle sessioni e Blob privati verificati. Il server è indipendente dalla postazione di sviluppo. Nessun servizio a pagamento attivato. Supabase esistente invariato. Gemini disattivato. La generazione usa il dispositivo del lettore.
 
-**Copertura stimata del 74%** rispetto alla richiesta completa. La precedente stima del 55% precedeva l’attivazione privata e il motore generativo. I pesi seguenti sono una valutazione tecnica della copertura funzionale, non una misura del tempo residuo.
+**Copertura indicativa del 74%** rispetto alla specifica completa. Il 55% precedeva l’attivazione privata e il motore generativo. Manteniamo la stima prudenziale della consegna precedente. Le nuove verifiche consolidano funzioni già conteggiate. I pesi sono soggettivi e non misurano il tempo residuo.
 
 | Area | Punti | Risultato e limite principale |
 |---|---:|---|
@@ -15,6 +15,6 @@
 
 ## Cosa aspettarsi
 
-Dalla copertina si può ottenere una scheda con controllo del lettore. L’ISBN facilita l’identificazione. Se esiste una descrizione o si aggiunge testo sufficiente, si può generare una lettura AI. All’inserimento va selezionata esplicitamente per evitare un download inatteso. Schede e audio salvati restano disponibili agli altri dispositivi senza ricalcolo. Durante la generazione occorre mantenere aperta la pagina. La sincronizzazione si verifica ricaricando la biblioteca. Non è in tempo reale fra dispositivi.
+Dalla copertina si può ottenere una scheda con controllo del lettore. L’ISBN facilita l’identificazione. Se esiste una descrizione o si aggiunge testo sufficiente, si può generare una lettura AI. All’inserimento va selezionata esplicitamente per evitare un download inatteso. Schede e audio salvati restano disponibili agli altri dispositivi senza ricalcolo. Durante la generazione occorre mantenere aperta la pagina. Si può riprendere dall’ultima delle quattro parti salvate. La sincronizzazione avviene al ritorno nelle viste principali o su richiesta, senza aggiornamenti continui in tempo reale.
 
 [Prove e punteggi](TEST_REPORT.md) · [Attività residue](TASKS.md) · [Privacy e fornitori](AI_PROVIDERS.md) · [Limiti e scenari di capienza](COSTS_AND_LIMITS.md) · [Ripresa](NEXT_SESSION.md)

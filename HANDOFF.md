@@ -1,15 +1,15 @@
 # Consegna del 21 dicembre 2026
 
-## Aggiornamento in collaudo
+## Versione attiva
 
-Dal ramo sviluppo/sessioni-sincronizzazione si introducono registro privato delle sessioni, conferma separata del regalo, sincronizzazione al ritorno e avanzamento AI salvato a ogni fase. I cookie emessi dalla versione precedente richiederanno un nuovo accesso. Nessuna modifica alle credenziali o allo schema del catalogo. Il biglietto e il QR sono già pronti nella cartella locale esclusa da Git. Verificare su Vercel la versione effettivamente distribuita prima di riprendere.
+La versione [28e4358](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/28e4358cd3d669c204a0261d82387d8ab86a0bd5) è sul [dominio del biglietto](https://biblioteca-di-famiglia-ai.vercel.app). [Deployment Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/DMAUPKrNDfw6Ly55aCDnbpguBSPz) Ready dopo la promozione. [Controlli del codice distribuito](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50890757464) superati. Ramo di riferimento main. GitHub non distribuisce automaticamente. Pubblicare solo l’albero di rilascio descritto in SETUP.
 
-## Rilascio precedente
+La nuova versione introduce il registro privato delle sessioni, la conferma separata del regalo, la sincronizzazione al ritorno e il salvataggio AI a ogni fase. I cookie precedenti richiedono un nuovo accesso. Configurazione di produzione e codici invariati. In produzione sono state usate solo sessioni amministrative. La revisione del catalogo è rimasta invariata. Il regalo è stato aperto esclusivamente con dati sintetici fuori produzione.
 
-La versione funzionale [fb32062](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/fb32062e439f4bf1a6453deb0fba82c5b832542e) è distribuita sul progetto Vercel dedicato. Il commit di consegna contiene solo documenti. Usare main come riferimento dopo l’integrazione da sviluppo/online-ai. GitHub non distribuisce automaticamente. Non ricaricare la cartella di lavoro su Vercel.
+Il biglietto e il QR già pronti in output/pdf sono esclusi da Git. Sono stati decodificati di nuovo dopo il rilascio. Consegnare il codice al destinatario separatamente.
 
 ## Stato verificato
-- [Sito](https://biblioteca-di-famiglia-ai.vercel.app) e [deployment di produzione](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/5nWxD7nEyFq6birjBCFwsXeeu5vY) pronti. Configurazione sensibile solo in produzione. Codici personali esclusi da Git e dalla rete. Il primo accesso del destinatario è ancora disponibile. Non entrare nella sua interfaccia per effettuare prove.
+- FAMILY_CONFIG è sensibile e limitata alla produzione. Su Vercel le API rifiutano gli ambienti diversi dalla produzione. Non aprire la sessione del destinatario per effettuare prove.
 - Archivio Vercel Blob privato con accesso solo dal server. Apertura con browser e due sessioni indipendenti, isolamento e salvataggio reversibile dell’amministratore confermati. Nessun libro di prova in produzione. File ignorati e dati personali non sono necessari al collaudo.
 - In produzione OCR, catalogo, AI facoltativa sul dispositivo, chat, MP3, studio, backup. Connettori remoti non configurati. Nessun servizio a pagamento. Nessuna azione su altri progetti. Per i dettagli leggere PROJECT_STATUS, TEST_REPORT, COSTS_AND_LIMITS e AI_PROVIDERS.
 - Motore e interfaccia in src/lib/ai.ts, public/ai-worker.js e src/app/Study.tsx. Archivio in src/lib/storage.ts, codec.ts, patch.ts e nella route API. Una risposta AI non è una fonte. Il controllo delle coppie di domande non previene gli errori fattuali.

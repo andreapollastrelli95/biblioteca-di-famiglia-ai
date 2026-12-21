@@ -1,5 +1,7 @@
 # Registro delle decisioni
 ## 21 dicembre 2026
+- Il registro di sessione separato consente la revoca individuale senza aggiornare il catalogo. Richiede una lettura in più per richiesta autenticata. Sincronizzazione al ritorno e su richiesta per limitare il consumo delle quote. La conferma iniziale della dedica ha un’operazione dedicata.
+- La verifica aggiornata di Gemini distingue prova professionale individuale, uso consumer e distribuzione ad altri lettori nel SEE. Le regole di trattamento dei dati nel SEE non autorizzano la distribuzione familiare tramite quota gratuita. Mantenuta la generazione sul dispositivo, con salvataggio a ogni fase.
 - Il cliente richiede piani gratuiti e un’app privata per due adulti in Italia. Le condizioni di Gemini impediscono l’attivazione prevista. OCR italiano, ricerca testuale, passaggi estratti e sintesi vocale funzionano senza modello generativo.
 - Supabase ha indicato costo mensile zero e poi respinto la creazione per il limite di due progetti gratuiti dell’account. Nessun progetto preesistente modificato. Scelto Vercel Blob privato a Francoforte. API server e sessioni proprie al posto di Supabase Auth per questa versione.
 - Il collegamento automatico del repository è stato respinto per mancata integrazione GitHub sul team Vercel. Deploy diretto da git archive dei soli sorgenti verificati. Il push non pubblica automaticamente.
