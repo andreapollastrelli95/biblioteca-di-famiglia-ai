@@ -1,3 +1,4 @@
 # Attribuzioni
+Generazione nel browser tramite [Transformers.js](https://github.com/huggingface/transformers.js) Apache 2.0 e [ONNX Runtime](https://github.com/microsoft/onnxruntime) MIT. Modello [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) Apache 2.0 nella [conversione ONNX](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX-OPT) scaricata dal browser su richiesta.
 Fotografia del salone da [Unsplash](https://images.unsplash.com/photo-1481627834876-b7833e8f5570), ridimensionata e convertita in WebP secondo la [licenza Unsplash](https://unsplash.com/license).
 Font Cormorant Garamond e Manrope via Fontsource, licenza OFL. Icone Lucide. Voce meSpeak di Norbert Landsteiner, basata su eSpeak, [sorgente](https://github.com/mikolalysenko/mespeak) GPL, solo server. Encoding tramite lamejs. OCR Tesseract.js con dati italiani e scansione ZXing. Catalogo [Open Library](https://openlibrary.org/).

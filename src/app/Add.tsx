@@ -39,8 +39,25 @@ export default function Add({
   open: (b: Book) => void;
   generate: (s: Session, id: string) => Promise<Session | undefined>;
 }) {
-  const [auto, setAuto] = useState(false),
-    [voice, setVoice] = useState(true);
+  function choice(key: string, initial: boolean) {
+    try {
+      return sessionStorage.getItem("lettura." + s.user + "." + key) === null
+        ? initial
+        : sessionStorage.getItem("lettura." + s.user + "." + key) === "1";
+    } catch {
+      return initial;
+    }
+  }
+  function remember(key: string, value: boolean) {
+    try {
+      sessionStorage.setItem(
+        "lettura." + s.user + "." + key,
+        value ? "1" : "0",
+      );
+    } catch {}
+  }
+  const [auto, setAuto] = useState(() => choice("studio", false)),
+    [voice, setVoice] = useState(() => choice("audio", true));
   const processing = useRef<AbortController | null>(null);
   useEffect(() => () => processing.current?.abort(), []);
   const [pics, setPics] = useState<Photo[]>([]),
@@ -531,7 +548,10 @@ export default function Add({
             <input
               type="checkbox"
               checked={auto}
-              onChange={() => setAuto(!auto)}
+              onChange={() => {
+                remember("studio", !auto);
+                setAuto(!auto);
+              }}
             />
             Genera anche la scheda AI sul dispositivo
           </label>
@@ -545,13 +565,17 @@ export default function Add({
             <input
               type="checkbox"
               checked={voice}
-              onChange={() => setVoice(!voice)}
+              onChange={() => {
+                remember("audio", !voice);
+                setVoice(!voice);
+              }}
             />
             Salva anche gli MP3
           </label>
           <p className="fine">
-            La famiglia vedrà copertina e testo estratto. Puoi usare solo
-            materiali che hai diritto di condividere.
+            Le opzioni AI e MP3 restano valide in questa scheda del browser. La
+            famiglia vedrà copertina e testo estratto. Puoi usare solo materiali
+            che hai diritto di condividere.
           </p>
           <button disabled={!!busy} className="primary full" onClick={prepare}>
             <BookOpen />

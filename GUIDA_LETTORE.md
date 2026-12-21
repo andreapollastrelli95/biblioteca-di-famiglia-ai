@@ -1,23 +1,22 @@
-# La tua biblioteca
+# Il tuo primo libro
 
-## Come iniziare
-1. Apri l’indirizzo sul biglietto quando l’accesso è attivo. Inserisci il codice personale ricevuto separatamente. Maiuscole e trattini sono facoltativi.
-2. Al primo ingresso apri la dedica. Per rileggerla, tocca la tua iniziale e scegli **Rivivi la dedica**.
-3. Per ingrandire i caratteri, tocca l’iniziale e attiva **Modalità semplice**. Puoi anche scegliere il colore della pagina.
-
-## Il primo libro
-Tocca **Aggiungi** e poi **Fotografa**. Metti la copertina per prima. Per ascoltare delle frasi del libro aggiungi anche il retro, un indice o un breve passaggio. Scegli **Elabora libro** e lascia la pagina aperta durante la lettura delle foto.
-
-Se vedi più risultati, scegli quello giusto. Correggi eventuali lettere lette male e tocca **Salva in biblioteca**. Un ISBN riconosciuto senza dubbi può portarti direttamente alla scheda. Se il titolo è già presente, apri la scheda e usa **Aggiungi materiali**.
+1. Inquadra il QR del biglietto o apri [la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). Inserisci il codice ricevuto separatamente. Puoi omettere i trattini. Per rileggere il messaggio iniziale tocca la tua iniziale e scegli **Rivivi la dedica**.
+2. Premi **Aggiungi** e poi **Fotografa**. Metti la copertina per prima. Aggiungi il retro, facendo entrare nella foto il codice a barre. Un indice o qualche pagina aiutano a capire di cosa parla il libro.
+3. Lascia selezionata la ricerca su Open Library per cercare titolo e autore. Il catalogo riceverà il titolo o l’ISBN. Puoi togliere la spunta per i materiali privati.
+4. Per creare una sintesi, scegli **Genera anche la scheda AI sul dispositivo**. La prima volta usa il Wi-Fi. Il modello pesa circa 440 MB e la preparazione può richiedere diversi minuti. Se vuoi ascoltare il risultato, lascia selezionato **Salva anche gli MP3**.
+5. Premi **Elabora libro** e lascia la pagina aperta. Se vedi più risultati, scegli quello giusto, correggi eventuali lettere lette male e tocca **Salva in biblioteca**. Un ISBN riconosciuto senza dubbi può portarti direttamente alla scheda.
+6. Se hai solo la copertina e manca una descrizione pubblica, apri la scheda e usa **Aggiungi materiali**. Puoi anche scegliere **Genera la scheda AI** in un secondo momento. In caso di interruzione, cerca **Riprendi lo studio**.
 
 ## Ascolto
-Apri **Audioteca** e premi il triangolo sulla copertina. Puoi mettere in pausa, tornare indietro di 15 secondi, avanzare di 30 e regolare velocità o timer. Metti in pausa prima di chiudere per salvare il punto. Il pulsante di download crea un MP3 sul telefono. Rimane disponibile anche dopo l’uscita.
 
-Una copertina da sola offre titolo e dati bibliografici. Gli estratti aggiungono passaggi e, dove possibile, un ripasso a due tonalità. Sono letture sintetiche dei materiali disponibili. Per evitare anticipazioni scegli **Nascondi gli estratti** prima di sfogliare i contenuti. Anche gli audio possono contenere anticipazioni.
+Apri **Audioteca** e premi il triangolo sulla copertina. Puoi andare indietro di 15 secondi, avanzare di 30 e regolare la velocità. Metti in pausa prima di chiudere per salvare il punto. Il download conserva l’MP3 anche dopo l’uscita. Il pulsante **Due voci** apre il ripasso quando è disponibile. Senza AI ascolterai i dati o gli estratti disponibili.
 
-## Ritrovare e condividere
-Il **Bibliotecario** cerca parole e frasi nelle schede. Puoi limitare la ricerca ad alcuni libri. Se manca un argomento, prova con una parola più breve. Non è attiva la chat generativa.
+## Domande e studio
 
-Gli **Appunti privati** sono tuoi. Titoli, copertine, testi, audio e diario sono comuni. Per fare un regalo apri un libro, scegli **Condividi**, scrivi due righe e seleziona **Presenta come un regalo**.
+Apri **Il Bibliotecario**, scegli uno o più libri, scrivi una domanda e premi **Chiedi al Bibliotecario**. Prova con “Quale idea posso mettere in pratica oggi?”. Apri **Brani consultati** per verificare la risposta. L’AI può equivocare un passaggio. Per cercare una parola nell’originale usa **Cerca**. Per confrontare due testi scegli **Esplora** e **Duello tra autori**.
 
-Su iPhone, in Safari, usa Condividi e **Aggiungi alla schermata Home**. Su un dispositivo condiviso scegli sempre **Esci**.
+Le conversazioni AI si cancellano uscendo dalla schermata. Gli appunti e i progressi sono tuoi. Titoli, copertine, testi, sintesi, audio e diario sono comuni. Per fare un regalo apri un libro, scegli **Condividi** e seleziona **Presenta come un regalo**.
+
+## Comodità
+
+Tocca la tua iniziale per cambiare il colore della pagina o scegliere **Modalità semplice** con testo più grande. Su iPhone, in Safari, usa Condividi e **Aggiungi alla schermata Home**. Su un dispositivo condiviso scegli sempre **Esci**. Per accedere all’archivio serve internet.

@@ -14,6 +14,22 @@ export type Provider = {
 };
 let worker: Worker | undefined;
 let running = false;
+let accelerated = false;
+export function gpuPreference() {
+  try {
+    return localStorage.getItem("lettura.gpu") === "1";
+  } catch {
+    return false;
+  }
+}
+export function gpuSelect(on: boolean) {
+  try {
+    localStorage.setItem("lettura.gpu", on ? "1" : "0");
+  } catch {
+    return false;
+  }
+  return gpuPreference();
+}
 let timer: ReturnType<typeof setTimeout>;
 const cancelled = () =>
   new Error("Elaborazione interrotta. Puoi riprendere dalla scheda.");
@@ -27,6 +43,11 @@ const local: Provider = {
     if (signal.aborted) return Promise.reject(cancelled());
     if (running) return Promise.reject(Error("Attendi la risposta in corso."));
     clearTimeout(timer);
+    const gpu = gpuPreference();
+    if (accelerated !== gpu) {
+      releaseModel();
+      accelerated = gpu;
+    }
     const w = (worker ||= new Worker("/ai-worker.js", { type: "module" }));
     running = true;
     return new Promise<string>((resolve, reject) => {
@@ -63,7 +84,12 @@ const local: Provider = {
       w.onerror = problem;
       w.onmessage = ({ data }) => {
         if (data.error) problem();
-        else if (data.ready) progress("Scrittura sul dispositivo…");
+        else if (data.ready || data.count)
+          progress(
+            "Scrittura " +
+              (data.device === "webgpu" ? "su GPU" : "sul dispositivo") +
+              (data.count ? " · " + data.count + " token" : "…"),
+          );
         else if (typeof data.percent === "number")
           progress("Caricamento modello · " + data.percent + "%");
         else if (data.text) {
@@ -72,7 +98,7 @@ const local: Provider = {
         }
       };
       progress("Apertura del modello…");
-      w.postMessage(input);
+      w.postMessage({ ...input, gpu });
     });
   },
 };
@@ -205,8 +231,12 @@ export async function study(
 }
 export function evidence(books: Book[], q: string) {
   const usable = books.filter((b) => source(b).length >= 50);
-  const hits = search(usable, q);
-  const ranked = hits.map((x) => x.b);
+  const hits = search(
+    usable.map((b) => ({ ...b, text: source(b) })),
+    q,
+  );
+  const found = new Map(usable.map((b) => [b.id, b]));
+  const ranked = hits.map((x) => found.get(x.b.id)!);
   for (const b of usable)
     if (ranked.length < 4 && !ranked.includes(b)) ranked.push(b);
   const chosen = ranked.slice(0, 4);

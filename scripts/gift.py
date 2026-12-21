@@ -23,7 +23,10 @@ tmp=Path('tmp/pdfs')
 tmp.mkdir(parents=True,exist_ok=True)
 for font, file in [('Book','georgia'),('Italic','georgiai')]:
     pdfmetrics.registerFont(TTFont(font, 'C:/Windows/Fonts/'+file+'.ttf'))
-gift=Path('private/dedica.txt').read_text(encoding='utf-8').strip()
+gift_path=Path('private/dedica-famiglia.txt')
+if not gift_path.exists():
+    gift_path=Path('private/dedica.txt')
+gift=gift_path.read_text(encoding='utf-8').strip()
 w,h=A5
 file=root/('Biglietto-di-Natale.pdf' if url else 'Prova-di-stampa.pdf')
 c=Canvas(str(file),pagesize=A5)

@@ -147,6 +147,48 @@ try {
   console.log(
     "Anteprima di due titoli da JSON e ramo ChatGPT OK, nessun salvataggio implicito",
   );
+  // Replica controllata del protocollo worker per verificare la UI in CI.
+  // La prova col vero modello è separata in local-model.mjs.
+  await p.route("**/ai-worker.js", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: [
+        'const parts=["I marinai tramandano i ricordi dei viaggi.","Il mare è un archivio di racconti.","Memoria – Annota i viaggi.\\nPaesaggio – Osserva la costa.","Cosa ricorda il mare? Le tracce dei marinai.\\nQuale luogo raccoglie storie? La biblioteca."];',
+        'self.onmessage=({data})=>{self.postMessage({ready:true});self.postMessage({text:parts.shift()||(data.prompt.includes("Tracce del viaggio")?"Risposta con fonti [1]":"Risposta successiva [1]")})}',
+      ].join("\n"),
+    }),
+  );
+  await click("Biblioteca");
+  await p.getByText("Le parole e il mare", { exact: true }).first().click();
+  await click("Genera la scheda AI");
+  await p.getByText("Flashcard, quiz e podcast", { exact: true }).waitFor();
+  await p.getByText("Flashcard, quiz e podcast", { exact: true }).click();
+  await p.getByText("Cosa ricorda il mare?", { exact: true }).click();
+  await click("Le tracce dei marinai.");
+  await p.getByText("Esatto secondo la scheda.").waitFor();
+  const generated = await p.waitForFunction(() =>
+    document.body.textContent.includes("Due voci ·"),
+  );
+  assert(generated);
+  const study = (await db()).books.find(
+    (b) => b.title === "Le parole e il mare",
+  );
+  assert.equal(study.study.parts.length, 4);
+  assert(study.audio && study.podcast);
+  await p.getByText("Parla con il libro").click();
+  await p.getByLabel("Domanda all’AI").fill("Tracce del viaggio");
+  await click("Chiedi al Bibliotecario");
+  await p.getByText("Risposta con fonti [1]", { exact: true }).waitFor();
+  await p.getByText(/Brani consultati/).click();
+  await p.getByLabel("Domanda all’AI").fill("E poi?");
+  await click("Chiedi al Bibliotecario");
+  await p.getByText("Risposta con fonti [1]", { exact: true }).nth(1).waitFor();
+  await click("Cancella conversazione");
+  assert.equal(await p.locator(".study article").count(), 0);
+  assert(!JSON.stringify(await db()).includes("Tracce del viaggio"));
+  console.log(
+    "Protocollo simulato: scheda, audio, quiz, fonti, secondo turno privato e cancellazione OK",
+  );
 } finally {
   await browser?.close();
   child.kill();

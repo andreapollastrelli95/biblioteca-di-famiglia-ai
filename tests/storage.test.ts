@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { pack, unpack, streamJSON } from "../src/lib/codec";
 import { archive, fresh, project, type Session } from "../src/lib/schema";
 import { decode } from "../src/lib/client";
+import { backupView } from "../src/lib/portions";
 import { patch } from "../src/lib/patch";
 test("catalogo preesistente, compressione, limite di decompressione", async () => {
   const db = fresh();
@@ -81,6 +82,12 @@ test("mille schede sintetiche, versione compressa, profilo separato e patch", as
   assert.equal(s.books[999].text, db.books[999].text);
   assert(!s.me.queries.length);
   assert(!("profiles" in s));
+  const first = backupView(s, 0),
+    last = backupView(s, 99);
+  assert.equal(first.books.length, 10);
+  assert.equal(last.books.length, 10);
+  assert(!first.books.some((b) => last.books.some((x) => x.id === b.id)));
+  assert(!("gift" in first) && !("names" in first));
   const partial = patch(s, { me: { ...s.me, theme: "notte" } });
   assert.equal(partial.books.length, 0);
   const delta = patch(s, {

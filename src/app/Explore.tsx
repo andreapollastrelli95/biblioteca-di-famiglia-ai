@@ -1,4 +1,6 @@
 import { Chat } from "./Study";
+import { gpuPreference, gpuSelect } from "@/lib/ai";
+import { backupView } from "@/lib/portions";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -39,6 +41,8 @@ export default function Explore({
   replay: () => void;
   logout: () => void;
 }) {
+  const [gpu, setGpu] = useState(gpuPreference);
+  const [batch, setBatch] = useState(-1);
   const [query, setQuery] = useState(""),
     [asked, setAsked] = useState(""),
     [chosen, setChosen] = useState<string[]>([]),
@@ -96,10 +100,12 @@ export default function Explore({
     setStatus("Raccolta delle copertine…");
     try {
       const { zipSync, strToU8 } = await import("fflate");
+      const volume = backupView(s, batch);
       const data: Record<string, Uint8Array> = {
-        "catalogo.json": strToU8(JSON.stringify(view.parse(s))),
+        "catalogo.json": strToU8(JSON.stringify(volume)),
       };
-      for (const b of books)
+      let total = data["catalogo.json"].length;
+      for (const b of volume.books)
         for (const e of [b, ...b.history])
           for (const path of [
             e.cover && e.cover + ".jpg",
@@ -112,12 +118,22 @@ export default function Explore({
             });
             if (!r.ok) throw Error();
             data[path] = new Uint8Array(await r.arrayBuffer());
+            total += data[path].length;
+            if (total >= 249000000) {
+              setStatus(
+                "Backup troppo grande per il ripristino. Scegli un gruppo di dieci libri e ripeti per ogni gruppo.",
+              );
+              return;
+            }
           }
       download(
-        "biblioteca-privata.zip",
+        batch < 0
+          ? "biblioteca-privata.zip"
+          : "biblioteca-parte-" + (batch + 1) + ".zip",
         new Blob([new Uint8Array(zipSync(data, { level: 1 }))]),
       );
-      await save({ me: { ...s.me, backup: new Date().toISOString() } });
+      if (batch < 0)
+        await save({ me: { ...s.me, backup: new Date().toISOString() } });
       setStatus("Download richiesto. Conserva il file in un luogo privato.");
     } catch {
       setStatus("Backup interrotto. Verifica la connessione.");
@@ -566,6 +582,19 @@ export default function Explore({
             />
             Modalità semplice con testo grande
           </label>
+          <label className="check row">
+            <input
+              type="checkbox"
+              checked={gpu}
+              onChange={(e) => setGpu(gpuSelect(e.target.checked))}
+            />
+            Prova ad accelerare l’AI con la GPU
+          </label>
+          <p className="fine">
+            Opzione sperimentale per questo browser. Se il dispositivo non è
+            compatibile, l’app prova la CPU. Disattiva l’opzione se il modello
+            si blocca.
+          </p>
           {s.gift && (
             <button className="line" onClick={replay}>
               <Gift />
@@ -583,6 +612,33 @@ export default function Explore({
             personali. I file scaricati restano sul dispositivo dopo l’uscita.
             Conservali al sicuro.
           </p>
+          {books.length > 10 && (
+            <>
+              <label>
+                Contenuto dello ZIP
+                <select
+                  value={batch}
+                  onChange={(e) => setBatch(Number(e.target.value))}
+                >
+                  <option value={-1}>Tutta la raccolta</option>
+                  {Array.from(
+                    { length: Math.ceil(books.length / 10) },
+                    (_, i) => (
+                      <option key={i} value={i}>
+                        Parte {i + 1} · libri {i * 10 + 1}–
+                        {Math.min((i + 1) * 10, books.length)}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <p className="fine">
+                Per raccolte grandi scegli una parte alla volta, dalla più
+                vecchia. Scaricale tutte senza modificare il catalogo.
+                Ripristina i file separatamente.
+              </p>
+            </>
+          )}
           <div className="row wrap">
             <button className="primary" onClick={backup}>
               Scarica backup
@@ -644,7 +700,9 @@ export default function Explore({
                         : r.count +
                             " file · " +
                             (r.bytes / 1e6).toFixed(2) +
-                            " MB",
+                            " MB (" +
+                            (r.bytes / 10000000).toFixed(1) +
+                            "% di 1 GB). La quota Hobby è condivisa con il team, il residuo effettivo può essere inferiore.",
                     );
                   } catch {
                     setStatus("Misura non disponibile.");

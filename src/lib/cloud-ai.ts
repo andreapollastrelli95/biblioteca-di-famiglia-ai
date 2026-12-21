@@ -45,7 +45,7 @@ export async function complete(raw: unknown) {
       body: JSON.stringify({
         ...(cf
           ? { chat_template_kwargs: { enable_thinking: false } }
-          : { model: "qwen/qwen3.8-27b" }),
+          : { model: "qwen/qwen3.8-27b", reasoning_effort: "none" }),
         messages: [
           { role: "system", content: input.system },
           { role: "user", content: input.prompt },

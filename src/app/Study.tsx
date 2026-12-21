@@ -197,6 +197,7 @@ export function StudyPanel({
 }) {
   const job = useJob(),
     choice = useChoice(s, job.busy);
+  const [voice, setVoice] = useState(true);
   const parts = b.study?.parts || [];
   if (source(b).length < 70)
     return (
@@ -259,9 +260,18 @@ export function StudyPanel({
         </summary>
         {choice.ui}
         <p className="fine">
-          La scheda generata e gli MP3 saranno visibili a entrambi i profili. Un
-          nuovo studio sostituisce la versione AI precedente.
+          La scheda e gli eventuali MP3 saranno visibili a entrambi i profili.
+          Un nuovo studio sostituisce la versione AI precedente.
         </p>
+        <label className="check row">
+          <input
+            type="checkbox"
+            checked={voice}
+            onChange={(e) => setVoice(e.target.checked)}
+            disabled={job.busy}
+          />
+          Salva anche gli MP3
+        </label>
         <button
           className="primary"
           disabled={job.busy}
@@ -275,6 +285,7 @@ export function StudyPanel({
                 generate,
                 job.setMessage,
                 signal,
+                voice,
               );
             })
           }

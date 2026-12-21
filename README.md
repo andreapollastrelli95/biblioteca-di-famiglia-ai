@@ -5,7 +5,9 @@ Una biblioteca personale per due lettori. Fotografa una copertina, aggiungi il r
 
 [Applicazione](https://biblioteca-di-famiglia-ai.vercel.app) · [Guida per il lettore](GUIDA_LETTORE.md) · [Amministrazione](GUIDA_ADMIN.md) · [Stato](PROJECT_STATUS.md) · [Prove](TEST_REPORT.md)
 
-La versione corrente riconosce testi italiani e codici a barre sul dispositivo, consulta Open Library su richiesta e legge estratti reali tramite una voce sintetica. Il Bibliotecario esegue ricerca lessicale. Gemini e le funzioni generative sono disattivati per i [vincoli di utilizzo](AI_ENGINE.md). Nessun dato dimostrativo nel catalogo iniziale.
+L’accesso HTTPS è attivo. Fotografie e codici a barre sono letti sul dispositivo. Open Library può fornire metadati e descrizione. Scegli la scheda AI per creare una sintesi, una mappa, approfondimenti, ripasso e dialogo usando Qwen3 nel browser. Il primo download richiede circa 440 MB. I risultati vanno verificati. All’archivio privato e agli audio si accede anche da un secondo dispositivo con il proprio codice.
+
+[Motore di studio](AI_ENGINE.md) · [Confronto fra fornitori](AI_PROVIDERS.md) · [Costi e capienza](COSTS_AND_LIMITS.md) · [Prossimo lavoro](NEXT_SESSION.md)
 
 ## Avvio locale
 Su Node.js 24 con npm eseguire i seguenti comandi nella copia di lavoro. Prima del setup si può inserire una dedica in private/dedica.txt. Usare nomi scelti in locale.
