@@ -1,3 +1,7 @@
+## Checkpoint · consultazione privata
+
+Il codice dde3e39 è stato pubblicato. Il caricamento ha riconciliato l’intero gruppo di nuove edizioni. Dati personali esclusi da Git. Seguire LETTURA.md per proseguire le analisi in lotti. La versione sul server mantiene il primo accesso e non include audio statico. Per il collaudo eseguire tests/reader.mjs dopo la build, in aggiunta alle prove unitarie. I test browser.mjs e restore.mjs sono storici e riguardano il flusso dismesso.
+
 ## Lettura · versione del 22 dicembre 2026
 
 La specifica corrente sostituisce le precedenti. Consultazione immediata e sola lettura dei dati condivisi, strumenti di studio e diario rimossi dallo schermo, accessi e dati conservati. La voce italiana meSpeak è su richiesta. Nessuna chiamata a Gemini per ragioni contrattuali. Il modulo aggiunta riconosce le opere già disponibili in locale. Non inserisce opere nuove. Il comando scripts/lettura.ts valida edizioni e analisi fuori dal repository. Prima di scrivere il catalogo distribuire lo schema compatibile. Le note successive sono storiche.

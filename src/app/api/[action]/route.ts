@@ -204,8 +204,17 @@ async function handle(req: NextRequest) {
         category,
         cover,
         essay,
-        guide: essay ? undefined : guide,
-        summary: essay || guide ? undefined : summary,
+        guide:
+          essay || !guide
+            ? undefined
+            : {
+                description: guide.description,
+                deep: guide.deep,
+                why: guide.why,
+                sources: guide.sources,
+              },
+        summary:
+          essay || guide || title.includes("\uFFFD") ? undefined : summary,
       }),
     ),
   });

@@ -57,6 +57,7 @@ const essay = process.env.QA_BOOK
 const book = {
   id: crypto.randomUUID(),
   title: "Storia delle generazioni",
+  alias: "Generations",
   author: "Autore di prova",
   publisher: "Edizioni",
   category: "Storia",
@@ -221,7 +222,9 @@ try {
     }
     await click("Biblioteca");
     await click("+ Aggiungi libro");
-    await p.getByLabel("ISBN", { exact: true }).fill(book.isbn);
+    if (engine === chromium)
+      await p.getByLabel("ISBN", { exact: true }).fill(book.isbn);
+    else await p.getByLabel("Titolo", { exact: true }).fill(book.alias);
     await p.getByRole("button", { name: /ELABORA/ }).click();
     await wait("Fonti consultate");
     if (engine === chromium) {

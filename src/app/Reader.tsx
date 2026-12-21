@@ -19,6 +19,8 @@ export function clearAudio() {
   pending.clear();
 }
 function getTrack(id: string) {
+  const cached = cache.get(id);
+  if (cached) return Promise.resolve(cached);
   const previous = pending.get(id);
   if (previous) return previous;
   const epoch = generation;
@@ -49,13 +51,16 @@ function getTrack(id: string) {
 }
 function AudioButton({ id }: { id: string }) {
   const [url, set] = useState(() => cache.get(id)),
-    [busy, wait] = useState(false),
+    [busy, wait] = useState(() => pending.has(id)),
     [error, fail] = useState("");
   const player = useRef<HTMLAudioElement>(null);
   useEffect(() => {
     const work = pending.get(id);
     if (work)
-      work.then(set).catch(() => fail("Generazione interrotta. Riprova."));
+      work
+        .then(set)
+        .catch(() => fail("Generazione interrotta. Riprova."))
+        .finally(() => wait(false));
   }, [id]);
   async function play() {
     wait(true);

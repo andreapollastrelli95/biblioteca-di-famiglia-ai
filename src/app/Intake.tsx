@@ -145,14 +145,22 @@ export function Intake({
         title = normalize(inputs[0]),
         author = normalize(inputs[1]);
       const matches = books.filter((b) => {
-        const t = normalize(b.title.split(". ")[0]),
+        const names = [
+            b.title,
+            b.title.split(". ")[0],
+            b.alias || "",
+            b.alias?.split(" (")[0] || "",
+          ]
+            .map(normalize)
+            .filter(Boolean),
           a = normalize(b.author.split(" ").pop() || "");
         return (
           (b.isbn && all.includes(normalize(b.isbn))) ||
-          (t &&
-            t === title &&
+          (names.includes(title) &&
             (!author || normalize(b.author).includes(author))) ||
-          (t.length >= 5 && all.includes(t) && a.length > 2 && all.includes(a))
+          (names.some((t) => t.length >= 5 && all.includes(t)) &&
+            a.length > 2 &&
+            all.includes(a))
         );
       });
       if (matches.length === 1) {

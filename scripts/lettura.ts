@@ -139,8 +139,14 @@ async function run() {
   phase = "scrittura condizionale";
   await save(db, before.etag);
   phase = "verifica";
-  const check = await snapshot();
-  if (!isDeepStrictEqual(check.db, db)) throw Error();
+  // La lettura immediata del Blob può restituire la revisione precedente.
+  // Non ripetere la scrittura durante la verifica.
+  for (let i = 0; i < 5; i++) {
+    const check = await snapshot();
+    if (isDeepStrictEqual(check.db, db)) break;
+    if (check.db.rev !== before.db.rev || i === 4) throw Error();
+    await new Promise((resolve) => setTimeout(resolve, 1500 * (i + 1)));
+  }
   console.log("Rilettura integrale confermata, inclusi profili e diario.");
 }
 run().catch((e) => {
