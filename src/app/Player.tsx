@@ -122,7 +122,7 @@ export default function Player({
           if (diff > 0 && diff < 2) ticks.current += diff / a.playbackRate;
           last.current = a.currentTime;
           setTime(a.currentTime);
-          if (ticks.current > 45) persist();
+          if (ticks.current > 180) persist();
         }}
       />
       <div className="track">

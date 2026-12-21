@@ -31,7 +31,15 @@ import {
   X,
 } from "lucide-react";
 import { accessProof } from "@/lib/proof";
-import { api, download, file, type Save, type Update } from "@/lib/client";
+import { patch } from "@/lib/patch";
+import {
+  api,
+  decode,
+  download,
+  file,
+  type Save,
+  type Update,
+} from "@/lib/client";
 import { empty, type Book, type Session } from "@/lib/schema";
 import { norm, related, mmss, split } from "@/lib/reading";
 import Add from "./Add";
@@ -229,7 +237,7 @@ export default function App() {
     fetch("/api/library", { cache: "no-store" })
       .then(async (r) => {
         if (r.ok) {
-          const data = await r.json();
+          const data = await decode<Session>(r);
           if (alive) ready(data);
         } else if (r.status === 503 && alive)
           setError(
@@ -316,8 +324,7 @@ export default function App() {
       setWaiting(false);
     }
   }
-  const save: Save = async (change) =>
-    post("library", { rev: s.rev, books, me, diary: s.diary, ...change });
+  const save: Save = async (change) => post("library", patch(s, change));
   const update: Update = (b, changes) =>
     save({
       me: {

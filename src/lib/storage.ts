@@ -1,3 +1,4 @@
+import { pack, unpack } from "./codec";
 import { get, put } from "@vercel/blob";
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { digest } from "./access";
@@ -63,14 +64,18 @@ export async function write(
 export async function load() {
   const item = await read("catalogo-v1.json");
   return {
-    db: item ? archive.parse(JSON.parse(item.data.toString())) : fresh(),
+    db: item ? archive.parse(unpack(item.data)) : fresh(),
     etag: item?.etag,
   };
 }
 export async function save(db: Archive, etag?: string) {
-  const bytes = Buffer.from(JSON.stringify(archive.parse(db)));
-  if (bytes.length > 3600000) throw Error("Capienza");
-  await write("catalogo-v1.json", bytes, "application/json", etag);
+  const bytes = pack(archive.parse(db));
+  await write(
+    "catalogo-v1.json",
+    bytes,
+    bytes[0] === 31 ? "application/octet-stream" : "application/json",
+    etag,
+  );
 }
 export async function asset(data: Buffer, type: "jpg" | "mp3") {
   const id = digest(data),

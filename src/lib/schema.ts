@@ -77,7 +77,7 @@ export const initial = (): z.infer<typeof profile> => ({
   listened: 0,
 });
 export const shared = z.object({
-  books: z.array(book).max(750),
+  books: z.array(book).max(1000),
   diary: z
     .array(
       z.object({

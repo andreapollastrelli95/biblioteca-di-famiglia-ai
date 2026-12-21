@@ -1,3 +1,4 @@
+import { unpack, streamJSON } from "@/lib/codec";
 import { external, complete } from "@/lib/cloud-ai";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -285,7 +286,7 @@ async function handle(req: NextRequest) {
   const { db, etag } = await load();
   const { names, gift } = config();
   if (act === "library" && !post)
-    return json({
+    return streamJSON({
       ...project(db, user),
       user,
       names,
@@ -294,7 +295,20 @@ async function handle(req: NextRequest) {
       remote: external(),
     });
   if (!post) return fail("Metodo non valido.", 405);
-  const data = await req.json();
+  let data;
+  if (
+    act === "library" &&
+    req.headers.get("content-type") === "application/gzip"
+  ) {
+    try {
+      const bytes = Buffer.from(await req.arrayBuffer());
+      if (bytes.length > 3800000)
+        return fail("Caricamento troppo grande.", 413);
+      data = unpack(bytes);
+    } catch {
+      return fail("Archivio compresso non valido.", 400);
+    }
+  } else data = await req.json();
   if (data.rev !== db.rev) throw new Conflict();
   if (act === "audio") {
     const b = db.books.find((x) => x.id === data.id);
@@ -317,11 +331,19 @@ async function handle(req: NextRequest) {
     }
   } else {
     const next = view.parse(data);
+    if (data.patch === true) {
+      const changed = new Set(next.books.map((b) => b.id));
+      next.books = [
+        ...next.books,
+        ...db.books.filter((b) => !changed.has(b.id)),
+      ];
+      next.diary = [...next.diary, ...db.diary];
+    }
+    const incoming = new Set(next.books.map((b) => b.id));
+    const journal = new Map(next.diary.map((d) => [d.id, JSON.stringify(d)]));
     if (
-      db.books.some((b) => !next.books.find((n) => n.id === b.id)) ||
-      db.diary.some(
-        (d) => !next.diary.find((x) => JSON.stringify(d) === JSON.stringify(x)),
-      )
+      db.books.some((b) => !incoming.has(b.id)) ||
+      db.diary.some((d) => journal.get(d.id) !== JSON.stringify(d))
     )
       return fail("Ripristino solo per aggiunta. Nessun dato eliminato.", 409);
     if (
@@ -329,17 +351,17 @@ async function handle(req: NextRequest) {
       new Set(next.diary.map((d) => d.id)).size !== next.diary.length
     )
       return fail("ID duplicati.");
-    for (const b of next.books)
-      b.by = db.books.find((old) => old.id === b.id)?.by ?? user;
-    for (const d of next.diary)
-      if (!db.diary.some((x) => x.id === d.id)) d.by = user;
+    const owners = new Map(db.books.map((b) => [b.id, b.by]));
+    const known = new Set(db.diary.map((d) => d.id));
+    for (const b of next.books) b.by = owners.get(b.id) ?? user;
+    for (const d of next.diary) if (!known.has(d.id)) d.by = user;
     db.books = next.books;
     db.diary = next.diary;
     db.profiles[user] = next.me;
   }
   db.rev++;
   await save(db, etag);
-  return json({
+  return streamJSON({
     ...project(db, user),
     user,
     names,
