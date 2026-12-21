@@ -263,6 +263,10 @@ export default function Add({
         if (previous?.audio && script(previous) === script(b)) {
           b.audio = previous.audio;
           b.duration = previous.duration;
+          if (b.summary === previous.summary) {
+            b.podcast = previous.podcast;
+            b.podcastDuration = previous.podcastDuration;
+          }
         }
       let result = await save({
         books: [

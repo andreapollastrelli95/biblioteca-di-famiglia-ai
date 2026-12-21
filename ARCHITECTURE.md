@@ -1,2 +1,7 @@
-# Architettura
-PWA Next.js con confine di accesso lato server. OCR e analisi estrattiva sul dispositivo. Archivio condiviso e preferenze per profilo, separati dal codice. Vedere DECISIONS.
+# Struttura tecnica
+- Next.js App Router, React, TypeScript, CSS e font locali. PWA con service worker limitato a logo, foto pubblica e pagina offline.
+- Il client legge immagini tramite canvas, HEIC tramite heic-to, OCR italiano con Tesseract.js, barcode con ZXing, PDF con PDF.js e DOCX con fflate. I file originali restano sul dispositivo. Si salvano la prima foto ridotta e il testo estratto. La scheda conserva fino a dieci versioni precedenti.
+- /api/login associa un codice al profilo, emette un cookie firmato e /api/logout lo scade. Le altre operazioni passano dalla route src/app/api/[action]/route.ts. Il nome di un oggetto non autorizza la lettura. I file passano dalla stessa barriera di sessione con supporto Range. Niente link pubblici o firmati permanenti.
+- /api/library proietta il catalogo comune e un solo profilo. I salvataggi controllano revisione e struttura Zod. Il server conserva il profilo altrui. /api/audio prepara l’MP3 dopo la registrazione della scheda e aggiorna la revisione. /api/status è amministrativa. Il catalogo è un oggetto JSON privato con scritture condizionali ETag su Blob, oppure file locale. Le immagini e le tracce sono indirizzate tramite impronta del contenuto. Nessuna copia di produzione nelle build.
+- Il lavoro OCR è in primo piano e va ripetuto se si chiude la scheda. Una traccia assente dopo un’interruzione è rigenerabile dal catalogo salvato. Nessun worker cloud autonomo né pipeline completa in coda.
+- db/archivio-v1.sql è uno schema PostgreSQL alternativo per una futura istanza Supabase dedicata. Non è il database usato dalla versione corrente. La prova isolata emula auth.uid e le tabelle Storage. Non convalida i servizi gestiti né sostituisce una migrazione e i controlli Supabase.

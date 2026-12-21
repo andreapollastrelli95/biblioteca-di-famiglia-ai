@@ -19,6 +19,8 @@ const edition = z.object({
   updated: date,
   cover: pointer.optional(),
   audio: pointer.optional(),
+  podcast: pointer.optional(),
+  podcastDuration: z.number().nonnegative().optional(),
   duration: z.number().nonnegative().optional(),
 });
 export const book = edition.extend({
@@ -34,6 +36,7 @@ export const progress = z.object({
   star: z.boolean(),
   queue: z.boolean(),
   time: z.number().nonnegative(),
+  podcastTime: z.number().nonnegative().optional(),
   last: z.string().max(35),
   readAt: short.optional(),
   learned: z.array(short).optional(),

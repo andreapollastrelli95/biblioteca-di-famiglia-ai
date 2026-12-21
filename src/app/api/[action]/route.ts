@@ -3,7 +3,7 @@ import { z } from "zod";
 import { token, verify, age, config, identify } from "@/lib/access";
 import { load, read, save, asset, Conflict, local } from "@/lib/storage";
 import { project, view } from "@/lib/schema";
-import { script, isbn } from "@/lib/reading";
+import { dialogue, script, isbn } from "@/lib/reading";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 const cookie = process.env.VERCEL ? "__Host-lettura" : "lettura";
@@ -223,6 +223,16 @@ async function handle(req: NextRequest) {
       const buf = mp3(script(b));
       b.audio = await asset(buf, "mp3");
       b.duration = Math.round(buf.length / 8000);
+      const parts = dialogue(b);
+      if (parts.length) {
+        try {
+          const episode = mp3(parts);
+          b.podcast = await asset(episode, "mp3");
+          b.podcastDuration = Math.round(episode.length / 8000);
+        } catch {
+          console.warn("Ripasso a due voci non completato");
+        }
+      }
     }
   } else {
     const next = view.parse(data);

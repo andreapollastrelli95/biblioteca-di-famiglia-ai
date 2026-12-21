@@ -137,6 +137,8 @@ try {
   assert.equal(db.books.length, 1);
   const b = db.books[0];
   assert(b.audio);
+  assert(b.podcast);
+  assert.notEqual(b.audio, b.podcast);
   const mp = await p.request.get(base + "/api/file?id=" + b.audio + ".mp3", {
     headers: { Range: "bytes=0-127" },
   });
@@ -254,14 +256,12 @@ try {
   log("OK foto OCR e audio");
   await click("Aggiungi materiali");
   await p.getByRole("checkbox").uncheck();
-  await p
-    .locator('input[accept*="heic"]')
-    .setInputFiles(
-      Array.from({ length: 5 }, (_, i) => ({
-        ...image,
-        name: "pagina" + i + ".jpg",
-      })),
-    );
+  await p.locator('input[accept*="heic"]').setInputFiles(
+    Array.from({ length: 5 }, (_, i) => ({
+      ...image,
+      name: "pagina" + i + ".jpg",
+    })),
+  );
   await p.locator(".preview").nth(4).waitFor();
   await click("Elabora libro");
   await p.getByText("Controlla i dati").waitFor({ timeout: 60000 });
@@ -292,13 +292,11 @@ try {
     "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" +
     pdf.length +
     "\n%%EOF\n";
-  await p
-    .locator('input[accept*="pdf"]')
-    .setInputFiles({
-      name: "indice.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(pdf),
-    });
+  await p.locator('input[accept*="pdf"]').setInputFiles({
+    name: "indice.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf),
+  });
   await p.getByText("Inserisci dati o incolla un testo").click();
   await p.getByLabel("Titolo", { exact: true }).fill("Botanica");
   await click("Elabora libro");

@@ -103,6 +103,7 @@ export default function Explore({
           for (const path of [
             e.cover && e.cover + ".jpg",
             e.audio && e.audio + ".mp3",
+            e.podcast && e.podcast + ".mp3",
           ]) {
             if (!path || data[path]) continue;
             const r = await fetch("/api/file?id=" + path, {
@@ -163,6 +164,20 @@ export default function Explore({
                 new Blob([new Uint8Array(bytes)]),
               )
             ).id;
+          }
+          if (e.podcast) {
+            const bytes = data[e.podcast + ".mp3"];
+            if (
+              !bytes ||
+              e.podcast !==
+                (
+                  await api<{ id: string }>(
+                    "restore-audio",
+                    new Blob([new Uint8Array(bytes)]),
+                  )
+                ).id
+            )
+              throw Error();
           }
           if (e.audio) {
             const bytes = data[e.audio + ".mp3"];

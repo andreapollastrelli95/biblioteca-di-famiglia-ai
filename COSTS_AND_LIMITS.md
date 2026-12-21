@@ -1,2 +1,7 @@
-# Piani
-Solo utilizzo personale su [Vercel Hobby](https://vercel.com/docs/plans/hobby) e [Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing). [Supabase Free](https://supabase.com/pricing) limita i progetti attivi. Preventivo nullo ma creazione respinta. Nessun upgrade.
+# Costi e limiti al 21 dicembre 2026
+Non è stato autorizzato alcun costo. Verificare sempre i contatori del piano prima di ampliare il progetto. Le quote possono essere condivise.
+- [Vercel Hobby](https://vercel.com/docs/plans/hobby) per uso personale. [Vercel Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing) indica 1 GB di archivio, 10.000 operazioni semplici e 2.000 avanzate incluse nel periodo. Si applicano anche soglie di traffico e calcolo. Nessun automatismo di upgrade. Un limite può interrompere il servizio.
+- [Supabase Free](https://supabase.com/pricing) consente due progetti attivi. Servizio non creato per questa app. Nessun account o piano di terzi va modificato.
+- [Open Library](https://openlibrary.org/developers/api) per uso occasionale. Accesso manuale facoltativo per titolo o ISBN e cache di catalogo. Non inviare materiali privati.
+- [Gemini](AI_ENGINE.md) disattivato. Nessuna quota disponibile presunta. Nessun altro fornitore generativo.
+- Limiti interni della prima versione: catalogo JSON complessivo 3,6 MB, 750 schede al massimo, 180.000 caratteri e fino a dieci revisioni per scheda, copertina ridotta entro 950 kB. Conta anche la dimensione delle versioni. Il limite complessivo può arrivare prima di quelli per libro. Audio MP3 mono 64 kb/s, circa 480 kB al minuto. Fino a 10 immagini per acquisizione. Per PDF scansionati usare gruppi di massimo otto pagine. Nessuna cancellazione automatica delle vecchie risorse nel cloud.

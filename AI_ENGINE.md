@@ -1,2 +1,8 @@
-# Motore
-Gemini disattivato. [Condizioni Google](https://ai.google.dev/gemini-api/terms) §§ Use Restrictions e Unpaid Services. L'uso personale e la distribuzione gratuita nel SEE non sono compatibili con i requisiti correnti. Nessuna richiesta o rotazione chiavi. Verificare nuovamente prima di qualunque modifica.
+# Stato del motore
+**Disattivato.** Nessun modello generativo configurato, nessuna chiave richiesta, nessuna richiesta di inferenza, nessun invio di foto o libri a Google. Anche chat generativa, embedding, grounding, TTS Gemini, mappe e lezioni AI restano sospesi.
+
+L’Italia è nelle [regioni disponibili](https://aistudio.google.com/docs/available-regions). Le [condizioni aggiuntive](https://ai.google.dev/gemini-api/terms) distinguono la disponibilità geografica dai requisiti per sviluppatori. La sezione Use Restrictions limita le finalità e richiede Paid Services per client offerti a utenti SEE. Le regole di trattamento dei dati nel SEE sono distinte e non rimuovono questo requisito. La fatturazione non risolverebbe da sola la questione delle finalità.
+
+Le funzioni documentate includono [lettura multimodale dei PDF](https://aistudio.google.com/docs/document-processing) fino a 1.000 pagine per i casi supportati. Prezzi, input, output strutturato, grounding, embedding e voce variano per modello e contesto. [Prezzi Google](https://ai.google.dev/gemini-api/pricing) e [quote per progetto](https://aistudio.google.com/docs/rate-limits) vanno verificati prima di ogni eventuale integrazione. Nessun modello o limite dell’account è stato testato con dati reali. Mai abilitare addebiti, inoltrare materiali o ruotare chiavi per superare una quota.
+
+Oggi il Bibliotecario ordina corrispondenze lessicali di titolo, autore, argomento ed estratti. Una sintesi estrattiva sceglie frasi sulla base di frequenza e posizione. Il ripasso a due tonalità alterna domande fisse e frasi presenti nel materiale. Nessuna di queste funzioni verifica automaticamente l’esattezza delle trascrizioni.

@@ -83,6 +83,25 @@ export function script(b: Pick<Book, "title" | "author" | "summary">) {
     .join(". ")
     .slice(0, 1500);
 }
+export function dialogue(b: Pick<Book, "title" | "summary" | "topics">) {
+  const lines = split(b.summary).filter((x) => x.length < 490);
+  if (lines.length < 2) return [];
+  const cues = [
+    "Da quale passaggio possiamo partire?",
+    "Quale altro dettaglio emerge?",
+    "Quali parole possiamo portarci dietro?",
+  ];
+  const out = [
+    "Due voci in biblioteca. Oggi sfogliamo " +
+      b.title +
+      ". Ascoltiamo alcuni estratti.",
+  ];
+  for (const [i, l] of lines.slice(0, 3).entries()) out.push(cues[i], l);
+  out.push(
+    "Una domanda per continuare. Quale di queste idee racconteresti a qualcuno?",
+  );
+  return out;
+}
 export function search(books: Book[], q: string) {
   const tokens = words(q);
   if (!tokens.length && norm(q)) tokens.push(norm(q));

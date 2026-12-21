@@ -1,11 +1,10 @@
-# Passaggio di consegne · 21/12/2026, 19:32:59 CET
+# Consegna · 21 dicembre 2026, 19.40 CET
+Ramo sviluppo/nucleo, da integrare su main solo dopo i controlli. Ultima base testata e pubblicata b0cb3e0. Fasi 1–8 parziali, circa 55% per i flussi locali verificati. Non dichiarare attiva l’app privata online.
 
-Branch sviluppo/nucleo. Riferimento precedente dc6db61. Fasi 1–7 parziali · circa 50% per il nucleo privato e le funzioni non generative.
+Completati sito, ingresso locale, PWA, scanner, archivio, lettore, ripasso a due tonalità, regalo, QR, ripristino e prove SQL isolate. File principali src/app, src/lib, tests, scripts, db e guide. Test unitari, build Windows, clone separato, Chromium, Actions con WebKit sulla base precedente, PGlite e verifica QR. Altri scenari elencati in TEST_REPORT. In corso il rilascio del ripasso.
 
-PWA, scanner locale, MP3, ricerca con estratti, diario, backup, accessi e introduzione. Vercel predisposto. La configurazione sensibile online è sospesa in attesa di autorizzazione. File principali src/app, src/lib/scan, public, scripts/gift.py, tests/browser.mjs.
+Blocco attuale: la revisione automatica ha rifiutato il trasferimento della configurazione personale di produzione. Attendere l’autorizzazione specifica del titolare. Nessun segreto in Git. Supabase senza slot. Gemini incompatibile con le condizioni di distribuzione richieste. Vercel Hobby con archivio Blob privato collegato. Non modificare altri progetti.
 
-Prove: Build, tipi e lint. Chromium desktop e 390×844, due profili isolati, OCR sintetico, MP3, ripresa, regalo, ricerca e offline. WebKit Windows non avviabile. Gemini sospeso per condizioni SEE. Supabase senza slot. Restano da verificare i dispositivi fisici e il funzionamento online. Configurazione riservata fuori da Git.
+Prossimo compito: verificare consenso e stato del progetto. Se autorizzato, configurare solo FAMILY_CONFIG come variabile sensibile di produzione, distribuire nuovamente e collaudare accesso, isolamento e storage senza consumare la prima apertura del regalo. Non inviare codici in chiaro. Controllare che URL e QR coincidano. Provare uno smartphone fisico.
 
-Prossimo lavoro: Completare prove estese, pubblicare solo sorgenti controllati e verificare URL. Nessun caricamento di configurazioni private senza consenso.
-
-Eseguire git fetch origin, git status -sb, git log -3, npm ci, npm test e npm run typecheck.
+Ripresa: git status -sb, git fetch origin, git log -4 --oneline --all, gh run list --limit 3, npm ci, npm run build, npm test. Leggere SETUP e SECURITY. Non presumere che i file ignorati esistano su altre postazioni.

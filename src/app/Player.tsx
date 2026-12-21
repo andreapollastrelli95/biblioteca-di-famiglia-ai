@@ -101,7 +101,10 @@ export default function Player({
         onLoadedMetadata={(e) => {
           const a = e.currentTarget;
           setDuration(a.duration);
-          const n = s.me.states[b.id]?.time || 0;
+          const n =
+            (b.audio === b.podcast
+              ? s.me.states[b.id]?.podcastTime
+              : s.me.states[b.id]?.time) || 0;
           if (n > 0 && n < a.duration - 1) a.currentTime = n;
         }}
         onPlay={() => {

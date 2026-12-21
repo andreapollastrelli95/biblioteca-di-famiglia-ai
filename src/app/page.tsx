@@ -350,7 +350,10 @@ export default function App() {
       </main>
     );
   const day = books[Math.floor(new Date().getTime() / 86400000) % books.length];
-  const track = books.find((b) => b.id === player),
+  const episode = player.startsWith("dialogo-");
+  const track = books.find(
+      (b) => b.id === player || "dialogo-" + b.id === player,
+    ),
     current = books.find((b) => b.id === active);
   const recent = books
     .filter((b) => b.audio && state(b).time > 0)
@@ -501,6 +504,20 @@ export default function App() {
                 .join(" · ")}
             </p>
             {menu(b)}
+            {b.podcast && !safe && (
+              <button
+                className="chip"
+                onClick={() => setPlayer("dialogo-" + b.id)}
+              >
+                <Headphones size={18} />
+                Due voci · {mmss(b.podcastDuration || 0)}
+              </button>
+            )}
+            {b.podcast && !safe && (
+              <small>
+                Ripasso con domande guidate ed estratti letti a due tonalità.
+              </small>
+            )}
             <div className="row wrap">
               <select
                 aria-label="Stato di lettura"
@@ -768,8 +785,14 @@ export default function App() {
                     " " +
                     (books.length === 1 ? "libro" : "libri") +
                     " in biblioteca · " +
-                    books.filter((b) => b.audio).length +
-                    (books.filter((b) => b.audio).length === 1
+                    books.reduce(
+                      (n, b) => n + Number(!!b.audio) + Number(!!b.podcast),
+                      0,
+                    ) +
+                    (books.reduce(
+                      (n, b) => n + Number(!!b.audio) + Number(!!b.podcast),
+                      0,
+                    ) === 1
                       ? " traccia audio"
                       : " tracce audio")
                   : "Il sapere di oggi, da condividere domani."}
@@ -999,9 +1022,18 @@ export default function App() {
       </footer>
       {track?.audio && (
         <Player
-          key={track.id}
+          key={player}
           s={s}
-          b={track}
+          b={
+            episode
+              ? {
+                  ...track,
+                  title: "Due voci · " + track.title,
+                  audio: track.podcast,
+                  duration: track.podcastDuration,
+                }
+              : track
+          }
           close={() => setPlayer("")}
           next={() => {
             const queue = books.filter(
@@ -1018,7 +1050,7 @@ export default function App() {
                   ...me.states,
                   [track.id]: {
                     ...state(track),
-                    time,
+                    ...(episode ? { podcastTime: time } : { time }),
                     last: new Date().toISOString(),
                   },
                 },
