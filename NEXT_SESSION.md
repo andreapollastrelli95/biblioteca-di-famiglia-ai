@@ -1,3 +1,7 @@
+## Lettura · versione del 22 dicembre 2026
+
+La specifica corrente sostituisce le precedenti. Consultazione immediata e sola lettura dei dati condivisi, strumenti di studio e diario rimossi dallo schermo, accessi e dati conservati. La voce italiana meSpeak è su richiesta. Nessuna chiamata a Gemini per ragioni contrattuali. Il modulo aggiunta riconosce le opere già disponibili in locale. Non inserisce opere nuove. Il comando scripts/lettura.ts valida edizioni e analisi fuori dal repository. Prima di scrivere il catalogo distribuire lo schema compatibile. Le note successive sono storiche.
+
 # Ripresa del progetto
 
 Il ramo sviluppo/catalogo-iniziale è integrato in main. L’applicazione distribuita corrisponde a 79837e0. Il commit di consegna aggiorna soltanto i documenti. Le copie di sicurezza precedenti e successive all’importazione sono cifrate e sono state rilette sul PC autorizzato.

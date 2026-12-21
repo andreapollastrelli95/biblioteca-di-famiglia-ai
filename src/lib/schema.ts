@@ -1,3 +1,4 @@
+import { essay } from "./essay";
 import { z } from "zod";
 const short = z.string().max(350),
   date = z.iso.datetime(),
@@ -47,6 +48,10 @@ export const guideSchema = z.object({
 export type Guide = z.infer<typeof guideSchema>;
 const edition = z.object({
   guide: guideSchema.optional(),
+  essay: essay.optional(),
+  original: short.optional(),
+  alias: short.optional(),
+  reference: link.optional(),
   description: z.string().max(3200).optional(),
   study: studySchema.optional(),
   title: short.min(1),

@@ -93,12 +93,12 @@ export async function save(db: Archive, etag?: string) {
     etag,
   );
 }
-export async function asset(data: Buffer, type: "jpg" | "mp3") {
+export async function asset(data: Buffer, type: "jpg") {
   const id = digest(data),
     name = id + "." + type;
   if (!(await read(name)))
     try {
-      await write(name, data, type === "jpg" ? "image/jpeg" : "audio/mpeg");
+      await write(name, data, "image/jpeg");
     } catch (e) {
       if (!(e instanceof Conflict)) throw e;
     }

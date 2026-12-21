@@ -29,6 +29,7 @@
     "tests/**/*.ts",
     "scripts/catalog-*.ts",
     "scripts/seed.ts",
+    "scripts/lettura.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

@@ -13,7 +13,8 @@ export function mp3(input: string | string[]) {
       .match(/.{1,350}(?:\s|$)|.{1,350}/gs) ?? []) {
       const wave = meSpeak.speak(text, {
         rawdata: "buffer",
-        speed: i % 2 ? 146 : 153,
+        voice: "it",
+        speed: i % 2 ? 146 : 171,
         pitch: i % 2 ? 66 : 44,
       });
       if (wave.length < 46 || wave.readUInt32LE(24) !== 22050)
