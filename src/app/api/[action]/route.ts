@@ -2,7 +2,13 @@ import { unpack, streamJSON } from "@/lib/codec";
 import { external, complete } from "@/lib/cloud-ai";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { age, config, identify, issueChallenge } from "@/lib/access";
+import {
+  age,
+  config,
+  identify,
+  issueChallenge,
+  familyAccess,
+} from "@/lib/access";
 import { begin, current, revoke } from "@/lib/sessions";
 import { load, read, save, asset, Conflict, local } from "@/lib/storage";
 import { project, view } from "@/lib/schema";
@@ -112,7 +118,7 @@ async function handle(req: NextRequest) {
     if (limited("challenge:" + (req.headers.get("x-real-ip") || "local"), 24))
       return fail("Attendi un minuto e riprova.", 429);
     const { nonce, ticket } = issueChallenge();
-    const reply = json({ nonce });
+    const reply = json({ nonce, familySalt: familyAccess()?.salt });
     reply.cookies.set(challengeCookie, ticket, { ...opts, maxAge: 90 });
     return reply;
   }
@@ -129,11 +135,14 @@ async function handle(req: NextRequest) {
           .object({
             nonce: z.string().length(64),
             proof: z.string().length(64),
+            family: z.boolean().optional(),
           })
           .strict()
           .parse(await req.json());
     const ticket = req.cookies.get(challengeCookie)?.value || "";
-    const user = form ? identify(form.nonce, form.proof, ticket) : -1;
+    const user = form
+      ? identify(form.nonce, form.proof, ticket, form.family)
+      : -1;
     const session =
       form && user >= 0 ? await begin(user, form.nonce, ticket) : undefined;
     if (logout) await revoke(credential);
@@ -153,7 +162,12 @@ async function handle(req: NextRequest) {
     return res;
   }
   const user = await current(credential);
-  if (user < 0) return fail("Accedi alla biblioteca.", 401);
+  if (user < 0) {
+    const response = fail("Accedi alla biblioteca.", 401);
+    if (act === "library" && !post && familyAccess())
+      response.headers.set("X-Biblioteca-Famiglia", "1");
+    return response;
+  }
   if (post && limited("write" + user, 75))
     return fail("Attendi un minuto e riprova.", 429);
   if (act === "generate" && post) {
@@ -291,7 +305,12 @@ async function handle(req: NextRequest) {
   if (act !== "library" && act !== "audio" && act !== "opened")
     return fail("Risorsa non disponibile.", 404);
   const { db, etag } = await load();
-  const { names, gift } = config();
+  const settings = config();
+  const names =
+    user === 2
+      ? ["Lettore 1", "Lettore 2", "Famiglia"]
+      : [...settings.names, "Famiglia"];
+  const gift = user === 2 ? "" : settings.gift;
   if (
     act === "library" &&
     !post &&
@@ -386,8 +405,13 @@ async function handle(req: NextRequest) {
     db.books = next.books;
     db.diary = next.diary;
     // Solo la conferma esplicita nella schermata del regalo cambia questo campo.
-    next.me.opened = db.profiles[user].opened;
-    db.profiles[user] = next.me;
+    if (user === 2) {
+      next.me.opened = false;
+      db.family = next.me;
+    } else {
+      next.me.opened = db.profiles[user].opened;
+      db.profiles[user] = next.me;
+    }
   }
   db.rev++;
   await save(db, etag);

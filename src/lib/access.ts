@@ -7,6 +7,12 @@ import {
 import { z } from "zod";
 export const digest = (data: string | Uint8Array) =>
   createHash("sha256").update(data).digest("hex");
+export function familyAccess() {
+  const raw = process.env.FAMILY_SHARED_ACCESS;
+  if (!raw || !/^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(raw)) return;
+  const [salt, hash] = raw.split(".");
+  return { salt, hash };
+}
 const equal = (a: string, b: string) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 export function config() {
@@ -33,7 +39,12 @@ export function issueChallenge() {
     ticket: expiry + "." + sign("login." + expiry + "." + nonce),
   };
 }
-export function identify(nonce: string, proof: string, ticket = "") {
+export function identify(
+  nonce: string,
+  proof: string,
+  ticket = "",
+  family = false,
+) {
   if (
     !/^[a-f0-9]{64}$/.test(nonce) ||
     !/^[a-f0-9]{64}$/.test(proof) ||
@@ -46,8 +57,10 @@ export function identify(nonce: string, proof: string, ticket = "") {
     !equal(mac, sign("login." + expires + "." + nonce))
   )
     return -1;
-  return config()
-    .hashes.map((hash) =>
+  const shared = familyAccess();
+  const hashes = family ? (shared ? [shared.hash] : []) : config().hashes;
+  const matched = hashes
+    .map((hash) =>
       equal(
         proof,
         createHmac("sha256", Buffer.from(hash, "hex"))
@@ -56,23 +69,29 @@ export function identify(nonce: string, proof: string, ticket = "") {
       ),
     )
     .indexOf(true);
+  return family && matched === 0 ? 2 : matched;
 }
 export const age = 60 * 60 * 24 * 30;
 const sign = (s: string) =>
   createHmac("sha256", config().key).update(s).digest("hex");
+function signSession(s: string) {
+  if (!s.startsWith("2.")) return sign(s);
+  const shared = familyAccess();
+  return shared ? sign("family." + shared.hash + "." + s) : "";
+}
 export function token(user: number) {
   const s = [
     user,
     Date.now() + age * 1000,
     randomBytes(20).toString("hex"),
   ].join(".");
-  return s + "." + sign(s);
+  return s + "." + signSession(s);
 }
 export function verify(s = "") {
-  if (!/^[01]\.\d{13}\.[\da-f]{40}\.[\da-f]{64}$/.test(s)) return -1;
+  if (!/^[012]\.\d{13}\.[\da-f]{40}\.[\da-f]{64}$/.test(s)) return -1;
   const [id, expires, nonce, mac] = s.split(".");
   return Number(expires) > Date.now() &&
-    equal(mac, sign([id, expires, nonce].join(".")))
+    equal(mac, signSession([id, expires, nonce].join(".")))
     ? Number(id)
     : -1;
 }

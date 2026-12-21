@@ -34,6 +34,7 @@ const child = spawn(
     env: {
       ...process.env,
       LOCAL_ARCHIVE: "1",
+      FAMILY_SHARED_ACCESS: "",
       TEST_STORAGE: "qa-" + randomBytes(8).toString("hex"),
       FAMILY_CONFIG: Buffer.from(JSON.stringify(cfg)).toString("base64"),
     },

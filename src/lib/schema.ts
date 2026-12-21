@@ -36,7 +36,7 @@ const edition = z.object({
 export const book = edition.extend({
   id,
   added: date,
-  by: z.number().int().min(0).max(1),
+  by: z.number().int().min(0).max(2),
   history: z.array(edition).max(10),
 });
 export type Book = z.infer<typeof book>;
@@ -83,7 +83,7 @@ export const shared = z.object({
     .array(
       z.object({
         id,
-        by: z.number().int().min(0).max(1),
+        by: z.number().int().min(0).max(2),
         book: id,
         message: z.string().min(1).max(3000),
         date,
@@ -106,13 +106,14 @@ export type Session = View & {
 };
 export const archive = shared.extend({
   profiles: z.tuple([profile, profile]),
+  family: profile.optional(),
   rev: z.number().int().nonnegative(),
 });
 export type Archive = z.infer<typeof archive>;
 export function project(db: Archive, user: number): View {
   return {
     rev: db.rev,
-    me: db.profiles[user],
+    me: user === 2 ? (db.family ?? initial()) : db.profiles[user],
     books: db.books,
     diary: db.diary,
   };

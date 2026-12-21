@@ -19,7 +19,8 @@ for (const f of names) {
       f,
     ) ||
     body.length > 2000000 ||
-    (!media && (body.includes(0) || danger.test(body.toString())))
+    (!media && (body.includes(0) || danger.test(body.toString()) ||
+      /\b[a-f0-9]{32}\.[a-f0-9]{64}\b/i.test(body.toString())))
   ) {
     console.error("Controllo manuale richiesto", f);
     process.exitCode = 1;

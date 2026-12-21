@@ -1,5 +1,11 @@
 # Protezione dell’archivio
 
+## Codice di famiglia
+
+L’accesso comune è facoltativo e separato dai codici individuali. Si abilita solo con una variabile sensibile FAMILY_SHARED_ACCESS sul server. Contiene un sale casuale di 16 byte in esadecimale e una chiave derivata di 32 byte in esadecimale, separati da un punto. Il browser riceve solo il sale pubblico e la sfida. Usa PBKDF2 con SHA-256, 600.000 iterazioni, sale codificato come testo esadecimale UTF-8 e codice in UTF-8 normalizzato NFC. Maiuscole e minuscole sono distinte. La chiave derivata firma la sfida e resta segreta. Cambiare il verificatore invalida le precedenti sessioni comuni e preserva quelle personali.
+
+Il server attribuisce all’accesso comune l’indice 2. Le due posizioni individuali restano immutate. La vista comune riceve nomi generici, nessuna dedica e solo le preferenze comuni. Tutti i possessori del codice condividono catalogo, diario, appunti comuni, ricerche, avanzamento e impostazioni comuni. Non assegnare questa credenziale a persone estranee. Lo stato amministrativo e la conferma della dedica sono riservati ai profili personali autorizzati.
+
 Il modulo cancella il campo dopo l’invio locale. Web Crypto calcola una prova HMAC sulla sfida casuale del server, firmata con scadenza a 90 secondi. Il server accetta una prova valida una sola volta insieme al cookie di sfida. Il browser non manda né il codice né il relativo hash stabile. Proteggere anche gli hash, che sono equivalenti per l’autenticazione. Servono HTTPS e dispositivi fidati.
 
 Il registro privato salva le impronte delle sessioni e delle sfide con le rispettive scadenze. Le scritture usano ETag e fino a cinque tentativi in caso di concorrenza. Ogni richiesta con cookie valido richiede anche una sessione attiva, verificata senza cache. Se il registro manca o non è raggiungibile, l’accesso ai dati resta chiuso. L’uscita revoca il cookie anche se ne esiste una copia. Le richieste già autorizzate possono terminare. Le altre sessioni restano attive. I record scaduti vengono rimossi al successivo aggiornamento. La prima distribuzione di questa protezione richiede un nuovo login sui dispositivi già connessi.

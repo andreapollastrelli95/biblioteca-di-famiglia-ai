@@ -1,11 +1,16 @@
 import { chromium, webkit, devices, request } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, pbkdf2Sync } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdirSync, existsSync } from "node:fs";
 
 const id = "qa-" + randomBytes(8).toString("hex");
+const family = randomBytes(12).toString("base64url") + "È!";
+const salt = randomBytes(16).toString("hex");
+const familyKey = pbkdf2Sync(family, salt, 600000, 32, "sha256").toString(
+  "hex",
+);
 const codes = [
   randomBytes(12).toString("hex"),
   randomBytes(12).toString("hex"),
@@ -36,6 +41,7 @@ const child = spawn(
       ...process.env,
       LOCAL_ARCHIVE: "1",
       TEST_STORAGE: id,
+      FAMILY_SHARED_ACCESS: salt + "." + familyKey,
       FAMILY_CONFIG: Buffer.from(JSON.stringify(cfg)).toString("base64"),
     },
   },
@@ -48,6 +54,7 @@ const click = async (name) =>
   p.getByRole("button", { name, exact: true }).first().click();
 const wait = (t) => p.getByText(t, { exact: true }).first().waitFor();
 const login = async (i) => {
+  await click("Usa un codice personale");
   await p.getByLabel("Codice personale", { exact: true }).fill(codes[i]);
   await click("Entra in biblioteca");
 };
@@ -73,7 +80,7 @@ async function setup(b, width, height) {
       log("HTTP", r.status(), r.url().slice(0, 100));
   });
   await p.goto(base);
-  await wait("Bentornato");
+  await wait("Benvenuti");
   await p.evaluate(() => document.fonts.ready);
 }
 const overflow = async () =>
@@ -135,6 +142,7 @@ try {
   });
   const second = await phone.newPage();
   await second.goto(base);
+  await second.getByRole("button", { name: "Usa un codice personale" }).click();
   await second.getByLabel("Codice personale", { exact: true }).fill(codes[0]);
   await second.getByRole("button", { name: "Entra in biblioteca" }).click();
   await second.getByText("Il primo scaffale").waitFor();
@@ -240,7 +248,7 @@ try {
   });
   assert.equal((await prior.get(base + "/api/library")).status(), 200);
   await click("Esci dalla biblioteca");
-  await wait("Bentornato");
+  await wait("Benvenuti");
   assert.equal((await prior.get(base + "/api/library")).status(), 401);
   assert.equal(
     (await prior.get(base + "/api/file?id=" + b.audio + ".mp3")).status(),
@@ -254,11 +262,53 @@ try {
     (await p.request.get(base + "/api/file?id=" + b.audio + ".mp3")).status(),
     401,
   );
+  const common = p.getByLabel("Codice di famiglia", { exact: true });
+  await common.fill(codes[0]);
+  await click("Entra in biblioteca");
+  await wait("Controlla il codice di accesso.");
+  await common.fill(family);
+  await click("Entra in biblioteca");
+  await wait("Accesso di famiglia");
+  const group = await (await p.request.get(base + "/api/library")).json();
+  assert.equal(group.user, 2);
+  assert.equal(group.books.length, 1);
+  assert.equal(group.gift, "");
+  assert(!("profiles" in group));
+  assert(!JSON.stringify(group).includes("Nota di collaudo privata"));
+  assert(!group.names.includes(cfg.names[1]));
+  assert.equal((await p.request.get(base + "/api/status")).status(), 404);
+  assert.equal(
+    (
+      await p.request.post(base + "/api/opened", { headers, data: {} })
+    ).status(),
+    404,
+  );
+  await click("Biblioteca");
+  await p.getByText(b.title, { exact: true }).first().click();
+  await p.getByText("Appunti di famiglia", { exact: true }).click();
+  await p
+    .getByLabel("Visibili a chi usa il codice di famiglia")
+    .fill("Nota comune di collaudo");
+  await click("Salva appunti");
+  await wait("Salvato");
+  await p.reload();
+  await wait("Accesso di famiglia");
+  assert.equal(
+    (await (await p.request.get(base + "/api/library")).json()).me.states[b.id]
+      .note,
+    "Nota comune di collaudo",
+  );
+  await click("Cambia accesso");
+  await wait("Benvenuti");
+  log(
+    "OK codice comune, appunti separati, stato amministrativo e regalo bloccati",
+  );
   await login(1);
   await wait("Apri la tua biblioteca");
   await shot("gift");
   const unopened = await (await p.request.get(base + "/api/library")).json();
   assert.equal(unopened.me.opened, false);
+  assert(!JSON.stringify(unopened).includes("Nota comune di collaudo"));
   const protectedGift = await p.request.post(base + "/api/library", {
     headers,
     data: { ...unopened, me: { ...unopened.me, opened: true } },
@@ -294,6 +344,12 @@ try {
   await setup(mobile, 390, 844);
   await shot("mobile");
   await overflow();
+  await p.getByLabel("Codice di famiglia", { exact: true }).fill(family);
+  await click("Entra in biblioteca");
+  await wait("Accesso di famiglia");
+  await overflow();
+  await click("Cambia accesso");
+  await wait("Benvenuti");
   await login(0);
   await wait("Ultimi libri aggiunti");
   await shot("phone");

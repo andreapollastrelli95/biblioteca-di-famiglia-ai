@@ -1,7 +1,7 @@
 # La Biblioteca di Famiglia AI
 *Il sapere di oggi, da condividere domani.*
 
-Una biblioteca personale per due lettori. Fotografa una copertina, aggiungi il retro o un passaggio e conserva la scheda su uno scaffale comune. Appunti, cronologia delle ricerche, ascolto e progressi sono personali.
+Una biblioteca per la famiglia, con un accesso comune e due profili personali. Fotografa una copertina, aggiungi il retro o un passaggio e conserva la scheda su uno scaffale comune. Nell’area di famiglia anche appunti e progressi sono condivisi. Scegli **Usa un codice personale** per mantenere separati appunti, ricerche e ascolti.
 
 [Applicazione](https://biblioteca-di-famiglia-ai.vercel.app) · [Guida per il lettore](GUIDA_LETTORE.md) · [Amministrazione](GUIDA_ADMIN.md) · [Stato](PROJECT_STATUS.md) · [Prove](TEST_REPORT.md)
 

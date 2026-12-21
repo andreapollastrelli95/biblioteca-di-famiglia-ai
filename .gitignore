@@ -17,6 +17,7 @@ coverage/
 *.sqlite*
 *.pem
 *.key
+*.dpapi
 *.bak
 *.zip
 *.pdf

@@ -1,5 +1,6 @@
 # Cronologia
 ## 21 dicembre 2026
+- Accesso condiviso facoltativo con codice comune, credenziali personali invariate e isolamento della dedica, degli appunti e dei comandi amministrativi.
 - Revoca delle sessioni sul server, sfide utilizzabili una volta, conferma separata della prima apertura e controllo del profilo nei salvataggi.
 - Sincronizzazione al ritorno e su richiesta, richieste audio per gli ultimi byte, prove delle API anonime e della cache PWA.
 - Ripresa da ognuna delle quattro fasi AI, segnalazione di cifre e riferimenti da controllare, verifica delle condizioni Gemini per tre modalità di utilizzo.

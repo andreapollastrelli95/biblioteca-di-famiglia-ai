@@ -1,5 +1,7 @@
 # Gestione della biblioteca
 ## Accesso e riservatezza
+Il codice di famiglia apre l’area condivisa ed è distinto dai due codici personali. Chi lo possiede può consultare e aggiornare la raccolta comune. Per il tuo spazio privato esci dal profilo comune e scegli **Usa un codice personale**. Il regalo iniziale richiede il codice personale del destinatario. Non condividere il codice amministrativo.
+
 I due codici locali sono in `private/accessi.txt`. Consegna al destinatario soltanto il suo codice, separatamente dal biglietto. Non caricare la cartella privata, i codici o le variabili d’ambiente in GitHub o in chat. L’accesso dura fino a 30 giorni salvo uscita. In caso di perdita, genera una nuova configurazione e ruota la chiave di firma per invalidare tutte le sessioni. Conserva l’ordine dei due profili perché i dati seguono la posizione.
 
 La prima iniziale dà accesso a **Impostazioni**. Il primo profilo vede anche **Stato del sistema**. Il conteggio dello spazio online richiede una lettura dello storage. L’archivio locale e quello online sono distinti.

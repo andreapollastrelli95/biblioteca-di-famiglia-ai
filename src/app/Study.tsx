@@ -290,8 +290,8 @@ export function StudyPanel({
           </p>
         )}
         <p className="fine">
-          La scheda e gli eventuali MP3 saranno visibili a entrambi i profili.
-          Un nuovo studio sostituisce la versione AI precedente.
+          La scheda e gli eventuali MP3 saranno visibili a tutta la famiglia. Un
+          nuovo studio sostituisce la versione AI precedente.
         </p>
         <label className="check row">
           <input

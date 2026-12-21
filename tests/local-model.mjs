@@ -30,6 +30,7 @@ const child = spawn(
       FAMILY_CONFIG: Buffer.from(JSON.stringify(config)).toString("base64"),
       TEST_STORAGE: "qa-" + randomBytes(10).toString("hex"),
       LOCAL_ARCHIVE: "1",
+      FAMILY_SHARED_ACCESS: "",
     },
   },
 );

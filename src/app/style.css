@@ -201,7 +201,7 @@ form .code,
   gap: 10px;
   padding: 4px 8px 4px 17px;
 }
-.code input[name],
+.code input[placeholder],
 .search input[placeholder] {
   padding: 4px 0;
   border: none;
@@ -213,7 +213,7 @@ form .code,
 .search:focus-within {
   box-shadow: 0 0 0 2px var(--bronze);
 }
-.code input[name] {
+.code input[placeholder] {
   letter-spacing: 0.08em;
 }
 .code input::placeholder {
@@ -361,6 +361,12 @@ button.primary:not(:disabled):hover,
 }
 .door form {
   width: min(100%, 400px);
+}
+.door .primary + button {
+  margin: 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .door h2 {
   font-size: clamp(3.2em, 4.9vw, 5.7em);
@@ -512,6 +518,23 @@ nav [aria-current]:hover {
   padding-top: 34px;
   padding-bottom: 58px;
   min-height: 74svh;
+}
+.family-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 1.15rem;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--bronze);
+  border-radius: 12px;
+  font-size: 0.94em;
+}
+.family-bar button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .sync {
   justify-content: flex-end;

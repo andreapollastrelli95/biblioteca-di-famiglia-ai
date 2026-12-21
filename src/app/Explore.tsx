@@ -606,11 +606,14 @@ export default function Explore({
             Esci dalla biblioteca
             <ArrowRight />
           </button>
-          <h2>Archivio privato</h2>
+          <h2>{s.user === 2 ? "Archivio di famiglia" : "Archivio privato"}</h2>
           <p>
-            Lo ZIP include catalogo, diario, copertine, audio e i tuoi dati
-            personali. I file scaricati restano sul dispositivo dopo l’uscita.
-            Conservali al sicuro.
+            Lo ZIP include catalogo, diario, copertine, audio e{" "}
+            {s.user === 2
+              ? "gli appunti e i progressi comuni"
+              : "i tuoi dati personali"}
+            . I file scaricati restano sul dispositivo dopo l’uscita. Conservali
+            al sicuro.
           </p>
           {books.length > 10 && (
             <>
@@ -643,17 +646,19 @@ export default function Explore({
             <button className="primary" onClick={backup}>
               Scarica backup
             </button>
-            <label className="pick">
-              Ripristina da ZIP
-              <input
-                type="file"
-                accept=".zip"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void restore(f);
-                }}
-              />
-            </label>
+            {s.user !== 2 && (
+              <label className="pick">
+                Ripristina da ZIP
+                <input
+                  type="file"
+                  accept=".zip"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void restore(f);
+                  }}
+                />
+              </label>
+            )}
             <button
               onClick={() =>
                 download(

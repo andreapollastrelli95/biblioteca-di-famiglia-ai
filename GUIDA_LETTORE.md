@@ -1,6 +1,6 @@
 # Il tuo primo libro
 
-1. Inquadra il QR del biglietto o apri [la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). Inserisci il codice ricevuto separatamente. Puoi omettere i trattini. Per rileggere il messaggio iniziale tocca la tua iniziale e scegli **Rivivi la dedica**.
+1. Inquadra il QR del biglietto o apri [la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). Per l’area comune inserisci il **Codice di famiglia** rispettando maiuscole e minuscole. Per aprire il tuo regalo scegli **Usa un codice personale** e inserisci il tuo codice individuale, anche senza trattini. Per rileggere la dedica tocca la tua iniziale e scegli **Rivivi la dedica**.
 2. Premi **Aggiungi** e poi **Fotografa**. Metti la copertina per prima. Aggiungi il retro, facendo entrare nella foto il codice a barre. Un indice o qualche pagina aiutano a capire di cosa parla il libro.
 3. Lascia selezionata la ricerca su Open Library per cercare titolo e autore. Il catalogo riceverà il titolo o l’ISBN. Puoi togliere la spunta per i materiali privati.
 4. Per creare una sintesi, scegli **Genera anche la scheda AI sul dispositivo**. La prima volta usa il Wi-Fi. Il modello pesa circa 440 MB e la preparazione può richiedere diversi minuti. Se vuoi ascoltare il risultato, lascia selezionato **Salva anche gli MP3**.
@@ -15,7 +15,7 @@ Apri **Audioteca** e premi il triangolo sulla copertina. Puoi andare indietro di
 
 Apri **Il Bibliotecario**, scegli uno o più libri, scrivi una domanda e premi **Chiedi al Bibliotecario**. Prova con “Quale idea posso mettere in pratica oggi?”. Apri **Brani consultati** per verificare la risposta. L’AI può equivocare un passaggio. Per cercare una parola nell’originale usa **Cerca**. Per confrontare due testi scegli **Esplora** e **Duello tra autori**.
 
-Le conversazioni AI si cancellano uscendo dalla schermata. Gli appunti e i progressi sono tuoi. Titoli, copertine, testi, sintesi, audio e diario sono comuni. Per fare un regalo apri un libro, scegli **Condividi** e seleziona **Presenta come un regalo**.
+Le conversazioni AI si cancellano uscendo dalla schermata. Nell’area di famiglia gli appunti, le ricerche e i progressi sono condivisi. Se vuoi mantenerli privati scegli **Cambia accesso**, poi **Usa un codice personale**. Titoli, copertine, testi, sintesi, audio e diario sono comuni. Per fare un regalo apri un libro, scegli **Condividi nel diario di famiglia** e seleziona **Presenta come un regalo**.
 
 ## Comodità
 

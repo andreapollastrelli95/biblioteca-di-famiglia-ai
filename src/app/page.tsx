@@ -95,12 +95,16 @@ function Cover({ b }: { b: Book }) {
 function Login({
   start,
   err,
+  shared,
 }: {
-  start: (code: string) => Promise<void>;
+  start: (code: string, family: boolean) => Promise<void>;
   err: string;
+  shared: boolean;
 }) {
   const [show, setShow] = useState(false),
+    [personal, setPersonal] = useState(false),
     [busy, setBusy] = useState(false);
+  const family = shared && !personal;
   return (
     <main className="entrance">
       <div className="salon">
@@ -125,23 +129,31 @@ function Login({
             const input = e.currentTarget.querySelector("input")!;
             const code = input.value;
             input.value = "";
-            await start(code);
+            await start(code, family);
             setBusy(false);
           }}
         >
           <span className="eyebrow">
             <LockKeyhole size={15} /> Accesso privato
           </span>
-          <h2>Bentornato</h2>
-          <p>Inserisci il tuo codice personale per aprire la biblioteca.</p>
-          <label htmlFor="code">Codice personale</label>
+          <h2>{family ? "Benvenuti" : "Bentornato"}</h2>
+          <p>
+            {family
+              ? "Un solo codice per i libri, gli ascolti e il diario di tutta la famiglia."
+              : "Inserisci il tuo codice personale per aprire la biblioteca."}
+          </p>
+          <label htmlFor="code">
+            {family ? "Codice di famiglia" : "Codice personale"}
+          </label>
           <div className="code">
             <KeyRound size={20} />
             <input
+              key={family ? "famiglia" : "personale"}
               autoComplete="current-password"
-              autoCapitalize="characters"
+              autoCapitalize={family ? "none" : "characters"}
+              spellCheck={false}
               id="code"
-              placeholder="Il tuo codice"
+              placeholder={family ? "Codice comune" : "Il tuo codice"}
               required
               type={show ? "text" : "password"}
               maxLength={70}
@@ -162,10 +174,24 @@ function Login({
             {busy ? "Apertura…" : "Entra in biblioteca"}
             <ArrowRight />
           </button>
+          {shared && (
+            <button
+              className="full"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setShow(false);
+                setPersonal(!personal);
+              }}
+            >
+              {family ? "Usa un codice personale" : "Usa il codice di famiglia"}
+            </button>
+          )}
           <div className="ornament">✦</div>
           <small>
-            Usa il codice ricevuto con l’invito. Su un dispositivo condiviso,
-            ricorda di uscire dopo la lettura.
+            {family
+              ? "Per la dedica di Natale e i tuoi appunti privati scegli l’accesso personale."
+              : "Su un dispositivo condiviso, ricorda di uscire dopo la lettura."}
           </small>
         </form>
       </div>
@@ -190,6 +216,7 @@ const date = (v: string) =>
   new Date(v).toLocaleDateString("it-IT", { dateStyle: "long" });
 export default function App() {
   const [s, setS] = useState<Session>(),
+    [shared, setShared] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [page, setPage] = useState("Home"),
@@ -244,8 +271,9 @@ export default function App() {
           setError(
             "Accessi non ancora configurati. Riprova dopo la configurazione.",
           );
-        else if (r.status !== 401 && alive)
-          setError("Archivio non raggiungibile. Riprova.");
+        else if (r.status === 401 && alive)
+          setShared(r.headers.get("X-Biblioteca-Famiglia") === "1");
+        else if (alive) setError("Archivio non raggiungibile. Riprova.");
       })
       .catch(() => {
         if (alive) setError("Verifica la connessione.");
@@ -275,10 +303,19 @@ export default function App() {
       window.removeEventListener("online", network);
     };
   }, []);
-  async function start(code: string) {
+  async function start(code: string, family: boolean) {
     try {
-      const { nonce } = await api<{ nonce: string }>("challenge", {});
-      await api("login", { nonce, proof: await accessProof(code, nonce) });
+      const { nonce, familySalt } = await api<{
+        nonce: string;
+        familySalt?: string;
+      }>("challenge", {});
+      if (family && !familySalt)
+        throw Error("Ricarica la pagina per aggiornare gli accessi.");
+      await api("login", {
+        nonce,
+        proof: await accessProof(code, nonce, family ? familySalt : undefined),
+        ...(family ? { family: true } : {}),
+      });
       ready(await api("library"));
       if ("BroadcastChannel" in window) bus.current?.postMessage("cambio");
     } catch (e) {
@@ -303,7 +340,7 @@ export default function App() {
         Apertura della biblioteca…
       </div>
     );
-  if (!s) return <Login start={start} err={error} />;
+  if (!s) return <Login start={start} err={error} shared={shared} />;
   const { me, user, names, books } = s;
   const state = (b: Book) => me.states[b.id] || empty;
   async function post(path: string, data: object) {
@@ -677,9 +714,13 @@ export default function App() {
           )}
         </details>
         <details>
-          <summary>Appunti privati</summary>
+          <summary>
+            {user === 2 ? "Appunti di famiglia" : "Appunti privati"}
+          </summary>
           <label>
-            Visibili solo a te
+            {user === 2
+              ? "Visibili a chi usa il codice di famiglia"
+              : "Visibili solo a te"}
             <textarea
               rows={5}
               value={note}
@@ -695,7 +736,7 @@ export default function App() {
           </button>
         </details>
         <details>
-          <summary>Condividi con {names[1 - user]}</summary>
+          <summary>Condividi nel diario di famiglia</summary>
           <textarea
             aria-label="Messaggio familiare"
             rows={4}
@@ -809,6 +850,15 @@ export default function App() {
         </div>
       )}
       <main className="content">
+        {user === 2 && (
+          <div className="family-bar">
+            <span>
+              <strong>Accesso di famiglia</strong> · Appunti, ricerche e
+              progressi sono condivisi.
+            </span>
+            <button onClick={logout}>Cambia accesso</button>
+          </div>
+        )}
         {page === "Home" ? (
           <>
             <section className="hero">
@@ -816,7 +866,15 @@ export default function App() {
                 <Feather size={17} /> La tua biblioteca
               </span>
               <h1>
-                Bentornato, <i>{names[user]}</i>
+                {user === 2 ? (
+                  <>
+                    La nostra <i>biblioteca</i>
+                  </>
+                ) : (
+                  <>
+                    Bentornato, <i>{names[user]}</i>
+                  </>
+                )}
               </h1>
               <p>
                 {books.length

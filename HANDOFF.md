@@ -1,6 +1,10 @@
 # Consegna del 21 dicembre 2026
 
-## Versione attiva
+## Accesso di famiglia
+
+Il nuovo accesso predefinito apre lo scaffale e il diario con un codice comune. I due profili restano disponibili con **Usa un codice personale**. Solo il secondo profilo personale può confermare la prima apertura. Non aprirlo per le prove. La variabile sensibile FAMILY_SHARED_ACCESS è separata da FAMILY_CONFIG, che conserva i due profili e la firma originale. Non copiare le variabili in Git. Consultare SECURITY e GUIDA_ADMIN.
+
+## Versione precedente
 
 La versione [28e4358](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/28e4358cd3d669c204a0261d82387d8ab86a0bd5) è sul [dominio del biglietto](https://biblioteca-di-famiglia-ai.vercel.app). [Deployment Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/DMAUPKrNDfw6Ly55aCDnbpguBSPz) Ready dopo la promozione. [Controlli del codice distribuito](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50890757464) superati. Ramo di riferimento main. GitHub non distribuisce automaticamente. Pubblicare solo l’albero di rilascio descritto in SETUP.
 
