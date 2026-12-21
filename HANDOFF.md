@@ -9,7 +9,7 @@ La nuova versione introduce il registro privato delle sessioni, la conferma sepa
 Il biglietto e il QR già pronti in output/pdf sono esclusi da Git. Sono stati decodificati di nuovo dopo il rilascio. Consegnare il codice al destinatario separatamente.
 
 ## Stato verificato
-- FAMILY_CONFIG è sensibile e limitata alla produzione. Su Vercel le API rifiutano gli ambienti diversi dalla produzione. Non aprire la sessione del destinatario per effettuare prove.
+- FAMILY_CONFIG è sensibile e limitata alla produzione. Anche il collegamento del Blob è ora riservato alla produzione, senza rotazione di credenziali. Le API rifiutano gli altri ambienti Vercel. Non aprire la sessione del destinatario per effettuare prove.
 - Archivio Vercel Blob privato con accesso solo dal server. Apertura con browser e due sessioni indipendenti, isolamento e salvataggio reversibile dell’amministratore confermati. Nessun libro di prova in produzione. File ignorati e dati personali non sono necessari al collaudo.
 - In produzione OCR, catalogo, AI facoltativa sul dispositivo, chat, MP3, studio, backup. Connettori remoti non configurati. Nessun servizio a pagamento. Nessuna azione su altri progetti. Per i dettagli leggere PROJECT_STATUS, TEST_REPORT, COSTS_AND_LIMITS e AI_PROVIDERS.
 - Motore e interfaccia in src/lib/ai.ts, public/ai-worker.js e src/app/Study.tsx. Archivio in src/lib/storage.ts, codec.ts, patch.ts e nella route API. Una risposta AI non è una fonte. Il controllo delle coppie di domande non previene gli errori fattuali.

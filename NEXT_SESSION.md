@@ -4,6 +4,8 @@ Il ramo sviluppo/sessioni-sincronizzazione è integrato in main. I test includon
 
 ## Come continuare
 
+Lo storage privato è connesso esclusivamente a Production. Per i test locali usare l’archivio isolato fornito dagli script. Non usare il recupero delle variabili Vercel per preparare una seconda postazione.
+
 1. Per usare l’app basta [aprire la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). La postazione di sviluppo può restare spenta.
 2. Aprire la cartella originale già collegata al [repository pubblico](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai). Seguire AGENTS e SETUP. Il ramo di riferimento è main. Il codice pubblicato su Vercel corrisponde a 28e4358, seguito da documentazione.
 3. Controllare gh auth status, git remote -v, git status -sb, git fetch origin, git log -5 --oneline e gh run list --limit 3. Confrontare con origin/main. Usare git pull --ff-only su copia pulita e compatibile. Creare un ramo per il prossimo intervento.

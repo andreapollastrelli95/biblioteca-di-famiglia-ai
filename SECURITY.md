@@ -13,4 +13,4 @@ Se si abilita un backend diverso occorre ripetere i test di accesso, la prova di
 
 ## Ambienti Vercel
 
-La configurazione dei profili è limitata alla produzione. Il collegamento gestito allo storage risulta disponibile anche in Preview e Development. L’applicazione su Vercel rifiuta l’accesso fuori produzione. Questo controllo non impedisce a codice diverso, distribuito con le stesse autorizzazioni, di usare direttamente il collegamento. Non importare le variabili remote in locale e non distribuire sorgenti non revisionati. Valutare la limitazione del collegamento alla sola produzione prima di abilitare anteprime da Git.
+La configurazione dei profili e il collegamento gestito al Blob privato sono limitati alla produzione. L’applicazione su Vercel rifiuta anche a livello di API gli altri ambienti. La configurazione del collegamento è stata verificata con storage status dopo la modifica. Non importare le variabili remote in locale e non distribuire sorgenti non revisionati. Eventuali futuri ricollegamenti dello storage devono mantenere la sola produzione. La modifica di ambito non revoca eventuali copie pregresse di credenziali.
