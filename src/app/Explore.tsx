@@ -311,6 +311,9 @@ export default function Explore({
           )}
           {matches.map(({ b, line }) => (
             <article key={b.id} className="paper">
+              {b.guide && !b.text && !b.summary && (
+                <small>Presentazione AI da fonti editoriali</small>
+              )}
               <p className="quote">
                 {line || "Corrispondenza nei dati bibliografici"}
               </p>
@@ -430,7 +433,12 @@ export default function Explore({
                 {subset.map((b) => (
                   <div className="paper" key={b.id}>
                     <h2>{b.author || b.title}</h2>
-                    <p>{b.summary || "Nessun estratto."}</p>
+                    <p>
+                      {b.summary ||
+                        (b.guide
+                          ? "Guida AI · " + b.guide.description
+                          : "Nessun estratto.")}
+                    </p>
                     {row(b)}
                   </div>
                 ))}
@@ -479,7 +487,10 @@ export default function Explore({
             {new Date().toLocaleDateString("it-IT", { dateStyle: "long" })}
           </p>
           <h2>{day.title}</h2>
-          <p className="quote">{day.summary || day.author}</p>
+          <p className="quote">
+            {day.summary ||
+              (day.guide ? "Guida AI · " + day.guide.description : day.author)}
+          </p>
           {row(day)}
           <h2>Da affiancare</h2>
           {books
@@ -495,11 +506,16 @@ export default function Explore({
               {card.b.title}
             </p>
             <h2>{card.t}</h2>
-            <p>Quale passaggio ricordi?</p>
+            <p>
+              {card.b.guide && !card.b.summary
+                ? "Che cosa ricordi dalla guida alla lettura?"
+                : "Quale passaggio ricordi?"}
+            </p>
             {answer ? (
               <p>
                 {split(card.b.text).find((l) => norm(l).includes(card.t)) ||
-                  card.b.summary}
+                  card.b.summary ||
+                  card.b.guide?.description}
               </p>
             ) : (
               <button className="primary" onClick={() => setAnswer(true)}>

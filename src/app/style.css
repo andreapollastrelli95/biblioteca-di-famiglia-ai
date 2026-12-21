@@ -798,6 +798,102 @@ summary {
 .filters {
   margin: 8px 0 30px;
 }
+.collections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.collections button {
+  text-align: left;
+  padding: 18px 20px;
+  gap: 14px;
+  font-size: 0.81em;
+  letter-spacing: 0.075em;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.collections span {
+  flex: 1;
+}
+.collections svg {
+  color: var(--bronze);
+}
+.collections small {
+  white-space: nowrap;
+  letter-spacing: normal;
+  font-size: 1em;
+}
+.collections button[aria-pressed="true"] {
+  background: var(--deep);
+  color: #fff9ed;
+  border-color: var(--gold);
+}
+.collections button[aria-pressed="true"] :is(svg, small) {
+  color: var(--gold);
+}
+.guide {
+  margin: 28px 0;
+  overflow-wrap: anywhere;
+}
+.guide .links {
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.91em;
+}
+.guide a {
+  text-underline-offset: 4px;
+  padding-block: 6px;
+}
+.guide h3 {
+  margin-top: 1em;
+}
+.guide li {
+  margin: 0.72em 0;
+  padding-left: 6px;
+}
+.guide li::marker {
+  color: var(--bronze);
+  font-weight: bold;
+}
+.guide .line {
+  text-align: left;
+}
+.guide .line small {
+  margin-top: 5px;
+  font-weight: 450;
+}
+.reading-note {
+  margin: 22px 0;
+  padding: 16px 20px;
+  border-left: 3px solid var(--bronze);
+  background: var(--surface);
+}
+.reading-note p {
+  margin-bottom: 0;
+}
+.cover:has(img) {
+  background: var(--surface);
+}
+.cover:has(img) img {
+  object-fit: contain;
+}
+.cover:has(img):before {
+  display: none;
+}
+.intro > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.intro .cover img {
+  position: absolute;
+  inset: 0;
+}
 .filters .search {
   flex: 1;
   min-width: 260px;
@@ -921,6 +1017,30 @@ summary {
 }
 .love:hover {
   background: #fff5db !important;
+}
+.shelves:not(.view2) .tile:has(.cover img) {
+  container-type: inline-size;
+}
+.shelves:not(.view2) .tile:has(.cover img) .love {
+  top: calc(100cqw / 0.705 + 15px);
+  right: -4px;
+  min-width: 36px;
+  padding: 6px;
+  background: transparent;
+  color: var(--bronze);
+}
+.shelves:not(.view2) .tile:has(.cover img) .book > span strong {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-right: 32px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.shelves:not(.view2) .tile:has(.cover img) .book > span small {
+  padding-right: 28px;
+  margin-top: 5px;
 }
 .view0 .book > span:before {
   content: "";

@@ -218,6 +218,7 @@ export default function Add({
           source,
           text: full,
           description: previous?.description,
+          guide: previous?.guide,
           ...extract(content),
           history: previous ? [...previous.history, previous].slice(-10) : [],
         };

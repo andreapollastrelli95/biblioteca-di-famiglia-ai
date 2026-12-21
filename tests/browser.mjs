@@ -1,4 +1,5 @@
 import { chromium, webkit, devices, request } from "@playwright/test";
+import { sampleEdition } from "./guide-fixture.mjs";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { randomBytes, createHash, pbkdf2Sync } from "node:crypto";
@@ -348,6 +349,33 @@ try {
   await click("Entra in biblioteca");
   await wait("Accesso di famiglia");
   await overflow();
+  const phoneView = await (await p.request.get(base + "/api/library")).json();
+  const enriched = {
+    ...phoneView.books[0],
+    guide: sampleEdition.guide,
+    pages: "150",
+  };
+  const synced = await p.request.post(base + "/api/library", {
+    headers,
+    data: {
+      ...phoneView,
+      patch: true,
+      books: [enriched],
+      diary: [],
+    },
+  });
+  assert.equal(synced.status(), 200);
+  await p.reload();
+  await p.getByRole("button", { name: /LETTURE DEL MESE/ }).click();
+  await p
+    .getByLabel("Filtra", { exact: true })
+    .selectOption({ label: "Tema · Scienza e coscienza" });
+  await p.locator(".tile .book").click();
+  await wait("Prima di leggere");
+  await p.getByText("Cinque domande per riflettere", { exact: true }).click();
+  assert.equal(await p.locator(".guide ol li").count(), 5);
+  await overflow();
+  log("OK collezioni, categoria secondaria e domande su mobile");
   await click("Cambia accesso");
   await wait("Benvenuti");
   await login(0);

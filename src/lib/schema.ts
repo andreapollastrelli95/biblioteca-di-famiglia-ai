@@ -11,7 +11,42 @@ export const studySchema = z.object({
   created: date,
 });
 export type Study = z.infer<typeof studySchema>;
+const label = short.trim().min(1);
+const link = z
+  .url({ protocol: /^https$/ })
+  .max(1500)
+  .refine((value) => {
+    const url = new URL(value);
+    return !url.username && !url.password;
+  });
+export const guideSchema = z.object({
+  date: z.iso.date(),
+  checked: z.iso.date(),
+  language: label,
+  price: label.optional(),
+  genre: label,
+  categories: z.array(label).min(1).max(10),
+  collections: z.array(label).max(12),
+  publisherUrl: link,
+  buyUrl: link.optional(),
+  coverUrl: link,
+  sources: z.array(link).min(1).max(16),
+  description: z.string().trim().min(1).max(1400),
+  deep: z.string().trim().min(1).max(4000),
+  why: z.string().trim().min(1).max(1400),
+  questions: z.array(label).length(5),
+  subjects: z.array(label).min(1).max(10),
+  bio: z.string().trim().min(1).max(1400),
+  difficulty: z.string().trim().min(1).max(1000),
+  connections: z
+    .array(
+      z.object({ isbn: z.string().regex(/^97[89]\d{10}$/), reason: label }),
+    )
+    .max(8),
+});
+export type Guide = z.infer<typeof guideSchema>;
 const edition = z.object({
+  guide: guideSchema.optional(),
   description: z.string().max(3200).optional(),
   study: studySchema.optional(),
   title: short.min(1),

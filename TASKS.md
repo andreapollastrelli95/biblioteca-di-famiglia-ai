@@ -1,6 +1,7 @@
 # Attività e criteri di verifica
 
 ## Eseguito
+- [x] Schede con fonti, guide precalcolate e cinque domande, collezioni, categorie multiple e collegamenti tematici. Importazione con controllo dei duplicati e backup cifrato.
 - [x] Accesso predefinito comune e due profili personali distinti, separazione degli appunti e primo ingresso natalizio riservato.
 - [x] Collegamento del Blob privato limitato alla sola produzione, verifica del progetto prima e dopo l’aggiornamento e prova applicativa ripetuta.
 - [x] Registro server delle sessioni, revoca individuale, sfida utilizzabile una sola volta e verifica del profilo nei salvataggi.

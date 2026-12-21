@@ -72,9 +72,18 @@ export function extract(text: string) {
   return { topics, summary };
 }
 export function script(
-  b: Pick<Book, "title" | "author" | "summary" | "study">,
+  b: Pick<Book, "title" | "author" | "summary" | "study" | "guide">,
 ) {
-  const lines = (b.study?.parts[0] || b.summary).split("\n");
+  const lines = (
+    b.study?.parts[0] ||
+    b.summary ||
+    (b.guide
+      ? "Presentazione AI basata sulle fonti editoriali. " +
+        b.guide.description +
+        "\n" +
+        b.guide.deep
+      : "")
+  ).split("\n");
   let chosen = "";
   for (const s of lines) {
     if (chosen && chosen.length + s.length > 980) break;
@@ -130,6 +139,35 @@ export function dialogue(
   );
   return out;
 }
+export function categories(b: Book) {
+  return [
+    ...new Set([b.category, ...(b.guide?.categories ?? [])].filter(Boolean)),
+  ];
+}
+export function fields(b: Book) {
+  return [
+    b.title,
+    b.author,
+    b.publisher,
+    b.isbn,
+    b.year,
+    b.guide?.genre,
+    ...categories(b),
+    ...(b.guide?.collections ?? []),
+    ...b.topics,
+    ...(b.guide?.subjects ?? []),
+  ].join(" ");
+}
+export function shelfMatch(b: Book, query: string) {
+  const terms = norm(query).split(" ");
+  const data = norm(fields(b));
+  return (
+    terms.every((t) => data.includes(t)) ||
+    (!!b.isbn &&
+      /^[\d -]+$/.test(query) &&
+      b.isbn.includes(query.replace(/[ -]/g, "")))
+  );
+}
 export function search(books: Book[], q: string) {
   const tokens = words(q);
   if (!tokens.length && norm(q)) tokens.push(norm(q));
@@ -137,27 +175,45 @@ export function search(books: Book[], q: string) {
     tokens.reduce((n, w) => n + Number(norm(s).includes(w)), 0);
   return books
     .map((b) => {
-      const ranked = split(b.text || b.summary)
+      const ranked = split(b.text || b.summary || b.guide?.description || "")
         .map((line) => ({ line, score: match(line) }))
         .filter((l) => l.score)
         .sort((a, b) => b.score - a.score);
       return {
         b,
         score:
-          match(b.title + " " + b.author + " " + b.category) * 3 +
+          match(fields(b)) * 3 +
           (ranked[0]?.score || 0) +
           match(b.topics.join(" ")),
-        line: ranked[0]?.line || b.summary.split("\n")[0],
+        line:
+          ranked[0]?.line || b.summary.split("\n")[0] || b.guide?.description,
       };
     })
     .filter((x) => x.score)
     .sort((a, b) => b.score - a.score);
 }
-export function duplicate(a: Pick<Book, "isbn" | "title" | "author">, b: Book) {
-  return a.isbn && b.isbn
-    ? a.isbn === b.isbn
-    : norm(a.title) === norm(b.title) &&
-        (!a.author || !b.author || norm(a.author) === norm(b.author));
+type Identity = Pick<Book, "isbn" | "title" | "author">;
+function isbnKey(value: string) {
+  const code = isbn(value);
+  if (code.length !== 10) return code;
+  const prefix = "978" + code.slice(0, 9);
+  return (
+    prefix +
+    ((10 -
+      ([...prefix].reduce((n, c, i) => n + Number(c) * (i % 2 ? 3 : 1), 0) %
+        10)) %
+      10)
+  );
+}
+export function duplicate(a: Identity, b: Identity) {
+  const code = isbnKey(a.isbn);
+  return (
+    (!!code && code === isbnKey(b.isbn)) ||
+    (norm(a.title) === norm(b.title) &&
+      (!a.author || !b.author
+        ? !(a.isbn && b.isbn)
+        : norm(a.author) === norm(b.author)))
+  );
 }
 export const related = (a: Book, b: Book) =>
   a.id === b.id

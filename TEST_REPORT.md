@@ -1,5 +1,9 @@
 # Collaudo del 21 dicembre 2026
 
+## Catalogo e guide
+
+18 test superati, inclusi ISBN equivalenti, chiave titolo e autore, filtri, idempotenza, date, fonti HTTPS, collegamenti e conservazione dei profili. Lint, TypeScript, build, Chromium e ripristino ZIP superati in locale. Prova di importazione isolata ripetuta senza una seconda scrittura. Il test di interfaccia usa dati sintetici per aprire una collezione, filtrare per categoria secondaria e controllare le cinque domande a 390 × 844.
+
 ## Codice di famiglia, versione 394ff20
 
 15 test automatici, build, tipi, lint e prove Chromium con archivio sintetico superati. Il codice di famiglia apre l’area comune. Gli appunti individuali e la dedica non vengono restituiti alla sessione comune. Le note comuni persistono e non sostituiscono quelle individuali. Il profilo comune non può aprire lo stato amministrativo o confermare la prima apertura. Il controllo di rotazione eseguito con dati sintetici invalida la sessione comune lasciando valida quella personale.

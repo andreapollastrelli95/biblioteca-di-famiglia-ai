@@ -41,7 +41,8 @@ import {
   type Update,
 } from "@/lib/client";
 import { empty, type Book, type Session } from "@/lib/schema";
-import { norm, related, mmss, split } from "@/lib/reading";
+import { categories, shelfMatch, related, mmss, split } from "@/lib/reading";
+import { Collections, GuidePanel, guideText } from "./Guide";
 import Add from "./Add";
 import { StudyPanel, Chat } from "./Study";
 import Player from "./Player";
@@ -253,6 +254,10 @@ export default function App() {
     setSafe(false);
     setQuiz("");
     goto("Scheda");
+  }
+  function chooseShelf(value: string) {
+    goto("Biblioteca");
+    setFilter(value);
   }
   function ready(data: Session) {
     setS(data);
@@ -466,16 +471,15 @@ export default function App() {
   const all = books
     .filter(
       (b) =>
-        norm(
-          [b.title, b.author, b.category, b.isbn, ...b.topics].join(" "),
-        ).includes(norm(query)) &&
+        shelfMatch(b, query) &&
         (filter === "Tutti" ||
           filter === state(b).status ||
           (filter === "Preferiti" && state(b).star) ||
           (filter === "Playlist" && state(b).queue) ||
           (filter === "Cronologia" && state(b).last) ||
           filter === "Di " + names[b.by] ||
-          filter === "Tema · " + b.category),
+          b.guide?.collections.some((c) => filter === "Collezione · " + c) ||
+          categories(b).some((c) => filter === "Tema · " + c)),
     )
     .sort((a, b) =>
       sort === "Recenti"
@@ -531,6 +535,8 @@ export default function App() {
       "\n" +
       b.author +
       "\n\n" +
+      guideText(b, books) +
+      "\n\n" +
       (b.study?.parts.join("\n\n") || "") +
       "\n\n" +
       b.summary +
@@ -547,7 +553,9 @@ export default function App() {
           <Cover b={b} />
           <div>
             <span className="eyebrow">
-              Livello {b.level} · {levels[b.level]}
+              {b.guide && b.level === 1
+                ? "Edizione con guida alla lettura"
+                : "Livello " + b.level + " · " + levels[b.level]}
             </span>
             <h1>{b.title}</h1>
             <h2>{b.author}</h2>
@@ -608,10 +616,19 @@ export default function App() {
             </div>
           </div>
         </div>
+        <GuidePanel
+          book={b}
+          books={books}
+          open={open}
+          select={chooseShelf}
+          safe={safe}
+        />
         {!safe && (
           <StudyPanel key={b.id} s={s} b={b} save={save} generate={generate} />
         )}
-        <h2>{b.summary ? "Passaggi essenziali" : "La scheda del libro"}</h2>
+        {(!b.guide || b.summary) && (
+          <h2>{b.summary ? "Passaggi essenziali" : "La scheda del libro"}</h2>
+        )}
         {safe ? (
           <p>Estratti nascosti per evitare anticipazioni.</p>
         ) : b.summary ? (
@@ -629,7 +646,7 @@ export default function App() {
               ))}
             </div>
           </>
-        ) : (
+        ) : b.guide ? null : (
           <p>
             Per ora puoi ascoltare i dati bibliografici. Aggiungi un estratto o
             una foto del retro per un ripasso più ricco.
@@ -648,7 +665,12 @@ export default function App() {
         {!safe && sentence && topic && (
           <details>
             <summary>Quiz di memoria</summary>
-            <p>{sentence.replace(new RegExp(topic, "ig"), "_____")}</p>
+            <p>
+              {sentence.replace(
+                new RegExp(topic.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"),
+                "_____",
+              )}
+            </p>
             {b.topics
               .slice(0, 5)
               .sort()
@@ -784,7 +806,7 @@ export default function App() {
           <button onClick={() => window.print()}>Stampa / PDF</button>
         </div>
         {books
-          .filter((x) => related(b, x).length)
+          .filter((x) => (!b.guide || !x.guide) && related(b, x).length)
           .map((x) => (
             <button className="line" key={x.id} onClick={() => open(x)}>
               {x.title} · {related(b, x).join(", ")}
@@ -906,6 +928,7 @@ export default function App() {
               </div>
             </section>
             {sync}
+            <Collections books={books} filter={filter} select={chooseShelf} />
             {latest && (
               <button
                 className="line"
@@ -963,7 +986,12 @@ export default function App() {
                   <div>
                     <span className="eyebrow">Libro del giorno</span>
                     <h2>{day.title}</h2>
-                    <p>{day.summary.slice(0, 195) || day.author}</p>
+                    <p>
+                      {day.summary.slice(0, 195) ||
+                        (day.guide
+                          ? "Guida AI · " + day.guide.description
+                          : day.author)}
+                    </p>
                     <button onClick={() => open(day)}>
                       Apri scheda <ArrowRight />
                     </button>
@@ -993,6 +1021,9 @@ export default function App() {
               {add}
             </div>
             {sync}
+            {page === "Biblioteca" && (
+              <Collections books={books} filter={filter} select={chooseShelf} />
+            )}
             <div className="filters">
               <label className="search">
                 <Search />
@@ -1018,8 +1049,11 @@ export default function App() {
                   "Cronologia",
                   ...names.map((n) => "Di " + n),
                   ...Array.from(
-                    new Set(books.map((b) => b.category).filter(Boolean)),
-                  ).map((c) => "Tema · " + c),
+                    new Set(books.flatMap((b) => b.guide?.collections ?? [])),
+                  ).map((c) => "Collezione · " + c),
+                  ...Array.from(new Set(books.flatMap(categories))).map(
+                    (c) => "Tema · " + c,
+                  ),
                 ].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
@@ -1046,6 +1080,12 @@ export default function App() {
                 ))}
               </div>
             </div>
+            {list.length > 0 && (
+              <p className="fine" role="status">
+                {list.length} {list.length === 1 ? "risultato" : "risultati"}
+                {filter !== "Tutti" && " · " + filter}
+              </p>
+            )}
             {!list.length && (
               <p>
                 {page === "Audioteca"

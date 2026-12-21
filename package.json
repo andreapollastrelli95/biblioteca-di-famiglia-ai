@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
+    "catalog": "tsx scripts/seed.ts",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",

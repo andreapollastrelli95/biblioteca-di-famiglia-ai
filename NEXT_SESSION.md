@@ -1,5 +1,7 @@
 # Ripresa del progetto
 
+Per importare altre schede leggere [CATALOGO.md](CATALOGO.md). Conservare il campo facoltativo guide durante modifiche, migrazioni e ripristini. Dopo l’importazione evitare il ritorno a versioni che non lo riconoscono. Una simulazione con lo stesso manifest deve indicare zero nuove schede. Non usare dati di produzione nei test automatici.
+
 Per l’accesso ordinario usare **Codice di famiglia**. Per controllare le funzioni amministrative scegliere **Usa un codice personale**. Non provare l’accesso reale del destinatario. Il test browser crea codici effimeri ed esegue entrambe le modalità. Lo stato comune è distinto da entrambi i profili. Conservare il supporto all’attributo family e agli autori con indice 2 nei rilasci successivi.
 
 Il ramo sviluppo/sessioni-sincronizzazione è integrato in main. I test includono revoca sul server, due contesti indipendenti, conferma della dedica dopo una disconnessione e ripresa AI. Non provare l’apertura con il destinatario reale. Usare il test isolato tests/browser.mjs. Prima di altri rilasci leggere SECURITY e COSTS_AND_LIMITS.
