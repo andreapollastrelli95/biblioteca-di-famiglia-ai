@@ -1,3 +1,9 @@
+## Lettura · verifica della revisione 11
+
+Produzione aggiornata al codice 14f05dc. Prove riuscite su Chromium, WebKit con profilo iPhone simulato e sito pubblico. Nessun test con telefono fisico. Risposta di lettura compressa verificata su due ampiezze. Una prova MP3 su richiesta di 119,80 secondi in produzione. Nessuna traccia permanente.
+
+Lotti completati per le opere identificabili della raccolta iniziale e i primi 15 numeri della nuova lista. Riprendere dal n. 16 verificando prima la presenza delle analisi già scritte. Un record storico privo di identificativi rimane invariato. Usare LETTURA.md. Le indicazioni sui vecchi pannelli e sui modelli locali nelle note storiche sono superate.
+
 # Attività e criteri di verifica
 
 ## Eseguito

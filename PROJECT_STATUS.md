@@ -1,3 +1,9 @@
+## Lettura · verifica della revisione 11
+
+Produzione aggiornata al codice 14f05dc. Prove riuscite su Chromium, WebKit con profilo iPhone simulato e sito pubblico. Nessun test con telefono fisico. Risposta di lettura compressa verificata su due ampiezze. Una prova MP3 su richiesta di 119,80 secondi in produzione. Nessuna traccia permanente.
+
+Lotti completati per le opere identificabili della raccolta iniziale e i primi 15 numeri della nuova lista. Riprendere dal n. 16 verificando prima la presenza delle analisi già scritte. Un record storico privo di identificativi rimane invariato. Usare LETTURA.md. Le indicazioni sui vecchi pannelli e sui modelli locali nelle note storiche sono superate.
+
 # La Biblioteca di Famiglia AI · 21 dicembre 2026
 
 [Produzione](https://biblioteca-di-famiglia-ai.vercel.app) attiva. Versione applicativa [79837e0](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/79837e04190d89eb05c8ddb434c946321347e9e9). Accesso condiviso per la famiglia e due accessi personali separati. Revoca delle sessioni e Blob privati verificati. Il server è indipendente dalla postazione di sviluppo. Nessun servizio a pagamento attivato. Supabase esistente invariato. Gemini disattivato. La generazione usa il dispositivo del lettore.
