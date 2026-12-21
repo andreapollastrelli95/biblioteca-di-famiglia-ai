@@ -1,0 +1,124 @@
+import type { Book } from "./schema";
+export const norm = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+export const words = (s: string) =>
+  norm(s)
+    .split(" ")
+    .filter(
+      (x) =>
+        x.length > 3 &&
+        !/^(come|quello|quella|questo|questa|anche|della|delle|sulla|sulle|essere|loro|sono|nella|nelle|alla|degli|dopo|libro|libri|prima|dalla|quando|senza|dove|perche|quali|cosa|dimmi|parla|dice|altri|ancora|ogni|molto|sara|tutto|solo|dello|altra|hanno|nello|nelle|dall|dell|nell|fino|cosi|sempre|mentre|dalle|dello|suoi|sotto|quanto|dello|questi|nelle|contro|\d+)$/.test(
+          x,
+        ),
+    );
+export function isbn(text: string) {
+  const candidates = text.match(/(?:97[89][ -]?)?(?:\d[ -]?){9}[\dxX]/g) ?? [];
+  for (const c of candidates) {
+    const n = c.replace(/[ -]/g, "").toUpperCase();
+    if (
+      /^(\d)\1+$/.test(n) ||
+      (n.length === 13 && (!/^97[89]/.test(n) || n.includes("X")))
+    )
+      continue;
+    if (
+      [...n].reduce(
+        (a, v, i) =>
+          a +
+          (v === "X" ? 10 : +v) * (n.length === 10 ? 10 - i : i % 2 ? 3 : 1),
+        0,
+      ) %
+        (n.length === 10 ? 11 : 10) ===
+      0
+    )
+      return n;
+  }
+  return "";
+}
+export function split(text: string) {
+  return text
+    .split(/(?<=[.!?…])\s+|\n+/u)
+    .map((x) => x.trim())
+    .filter((x) => x.length > 25);
+}
+export function extract(text: string) {
+  const counts = new Map<string, number>();
+  for (const w of words(text)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  const topics = Array.from(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map((p) => p[0]);
+  const list = Array.from(new Set(split(text))).filter((l) => l.length < 700);
+  const ranked = list
+    .map((line, i) => ({
+      line,
+      i,
+      score:
+        words(line).filter((w) => topics.includes(w)).length /
+          Math.sqrt(line.length) +
+        (i === 0 ? 1 : 0),
+    }))
+    .sort((a, b) => b.score - a.score);
+  const summary =
+    ranked
+      .slice(0, 9)
+      .sort((a, b) => a.i - b.i)
+      .map((s) => s.line)
+      .join("\n") || text.slice(0, 800);
+  return { topics, summary };
+}
+export function script(b: Pick<Book, "title" | "author" | "summary">) {
+  const lines = b.summary.split("\n");
+  let chosen = "";
+  for (const s of lines) {
+    if (chosen && chosen.length + s.length > 980) break;
+    chosen += s + " ";
+  }
+  return [b.title, b.author, chosen.trim()]
+    .filter(Boolean)
+    .join(". ")
+    .slice(0, 1500);
+}
+export function search(books: Book[], q: string) {
+  const tokens = words(q);
+  if (!tokens.length && norm(q)) tokens.push(norm(q));
+  const match = (s: string) =>
+    tokens.reduce((n, w) => n + Number(norm(s).includes(w)), 0);
+  return books
+    .map((b) => {
+      const ranked = split(b.text || b.summary)
+        .map((line) => ({ line, score: match(line) }))
+        .filter((l) => l.score)
+        .sort((a, b) => b.score - a.score);
+      return {
+        b,
+        score:
+          match(b.title + " " + b.author + " " + b.category) * 3 +
+          (ranked[0]?.score || 0) +
+          match(b.topics.join(" ")),
+        line: ranked[0]?.line || b.summary.split("\n")[0],
+      };
+    })
+    .filter((x) => x.score)
+    .sort((a, b) => b.score - a.score);
+}
+export function duplicate(a: Pick<Book, "isbn" | "title" | "author">, b: Book) {
+  return a.isbn && b.isbn
+    ? a.isbn === b.isbn
+    : norm(a.title) === norm(b.title) &&
+        (!a.author || !b.author || norm(a.author) === norm(b.author));
+}
+export const related = (a: Book, b: Book) =>
+  a.id === b.id
+    ? []
+    : [
+        a.author && a.author === b.author ? a.author : "",
+        a.category && a.category === b.category ? a.category : "",
+        ...a.topics.filter((t) => b.topics.includes(t)),
+      ].filter(Boolean);
+export const mmss = (n: number) =>
+  Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");

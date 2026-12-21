@@ -1,2 +1,2 @@
-# Verifiche
-Repository inizialmente vuoto. Identità e piani verificati. Funzioni applicative NON VERIFICATE.
+# Prove intermedie
+5 test locali, nessuna vulnerabilità npm iniziale nelle dipendenze operative. Altri scenari NON VERIFICATI.

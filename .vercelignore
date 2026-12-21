@@ -1,0 +1,15 @@
+private
+.env*
+tmp
+output
+data
+tests
+supabase
+*.md
+*.log
+*.tsbuildinfo
+.github
+.githooks
+playwright-report
+test-results
+public/runtime

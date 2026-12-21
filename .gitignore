@@ -33,3 +33,4 @@ public/runtime/
 .vscode/
 .idea/
 supabase/.temp/
+!public/salone.webp

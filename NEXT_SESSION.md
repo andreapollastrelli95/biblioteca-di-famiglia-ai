@@ -1,2 +1,3 @@
 # Ripresa
-Leggere HANDOFF e DECISIONS. Verificare Git e installazione. Sviluppare su branch dedicato con archivio privato. Non abilitare Gemini nel SEE.
+Completare interfaccia e prove end-to-end. Verificare configurazione Vercel.
+Controllare branch e diff, rileggere HANDOFF e DECISIONS. Nessun servizio a pagamento.

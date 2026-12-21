@@ -1,0 +1,251 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { token, verify, age, config, identify } from "@/lib/access";
+import { load, read, save, asset, Conflict, local } from "@/lib/storage";
+import { project, view } from "@/lib/schema";
+import { script, isbn } from "@/lib/reading";
+export const runtime = "nodejs";
+export const maxDuration = 60;
+const cookie = process.env.VERCEL ? "__Host-lettura" : "lettura";
+const json = (data: unknown, status = 200) =>
+  NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const fail = (s: string, status = 400) => json({ error: s }, status);
+const rates = new Map<string, { n: number; end: number }>();
+function limited(key: string, n: number, ms = 60000) {
+  const now = Date.now();
+  if (rates.size > 4096)
+    for (const [k, v] of rates) if (v.end < now) rates.delete(k);
+  let val = rates.get(key);
+  if (!val || val.end <= now) {
+    val = { n: 0, end: now + ms };
+    rates.set(key, val);
+  }
+  return ++val.n > n;
+}
+const headers = {
+  "User-Agent":
+    "BibliotecaDiFamiglia/1.0 (https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai)",
+};
+async function catalog(q: string) {
+  const code = isbn(q);
+  const query = code ? "isbn=" + code : "q=" + encodeURIComponent(q);
+  const r = await fetch(
+    "https://openlibrary.org/search.json?" +
+      query +
+      "&limit=5&fields=key,title,author_name,first_publish_year",
+    { headers, signal: AbortSignal.timeout(8500), next: { revalidate: 86400 } },
+  );
+  if (!r.ok) throw Error("catalogo");
+  const data = z
+    .object({
+      docs: z.array(
+        z.object({
+          key: z.string().regex(/^\/works\/OL\d+W$/),
+          title: z.string(),
+          author_name: z.array(z.string()).optional(),
+        }),
+      ),
+    })
+    .parse(await r.json());
+  const matches = data.docs.map((x) => ({
+    title: x.title.slice(0, 340),
+    author: (x.author_name || []).slice(0, 2).join(", ").slice(0, 340),
+    isbn: code,
+    source: "https://openlibrary.org" + x.key,
+    publisher: "",
+    year: "",
+    pages: "",
+  }));
+  if (code && matches.length === 1) {
+    const res = await fetch("https://openlibrary.org/isbn/" + code + ".json", {
+      headers,
+      signal: AbortSignal.timeout(6000),
+      next: { revalidate: 86400 },
+    }).catch(() => null);
+    if (res?.ok) {
+      const e = await res.json();
+      Object.assign(matches[0], {
+        publisher: String(e.publishers?.[0] || "").slice(0, 300),
+        year: String(e.publish_date || "").slice(0, 60),
+        pages: String(e.number_of_pages || ""),
+        source: "https://openlibrary.org/isbn/" + code,
+      });
+    }
+  }
+  return matches;
+}
+async function handle(req: NextRequest) {
+  const act = req.nextUrl.pathname.split("/").pop()!;
+  const post = req.method === "POST";
+  if (
+    post &&
+    (req.headers.get("x-biblioteca") !== "1" ||
+      (req.headers.has("origin") &&
+        new URL(req.headers.get("origin")!).host !== req.headers.get("host")))
+  )
+    return fail("Origine non valida.", 403);
+  if (Number(req.headers.get("content-length")) > 3800000)
+    return fail("File troppo grande.", 413);
+  if (post && ["login", "logout"].includes(act)) {
+    const logout = act === "logout";
+    if (
+      !logout &&
+      limited("access:" + (req.headers.get("x-real-ip") || "local"), 12)
+    )
+      return fail("Troppi tentativi. Attendi un minuto.", 429);
+    const user = logout
+      ? -1
+      : identify(
+          z
+            .string()
+            .max(80)
+            .parse((await req.json()).code),
+        );
+    if (!logout && user < 0)
+      return fail("Controlla il codice di accesso.", 401);
+    const res = json({ ok: true });
+    res.cookies.set(cookie, logout ? "" : token(user), {
+      secure: !!process.env.VERCEL,
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: logout ? 0 : age,
+    });
+    return res;
+  }
+  const user = verify(req.cookies.get(cookie)?.value);
+  if (user < 0) return fail("Accedi alla biblioteca.", 401);
+  if (post && limited("write" + user, 75))
+    return fail("Attendi un minuto e riprova.", 429);
+  if (act === "catalog" && post) {
+    const q = z
+      .string()
+      .trim()
+      .min(2)
+      .max(130)
+      .parse((await req.json()).q);
+    if (limited("catalog", 1, 1100))
+      return fail("Attendi due secondi e riprova.", 429);
+    try {
+      return json(await catalog(q));
+    } catch {
+      return fail(
+        "Catalogo esterno non raggiungibile. Puoi salvare i dati disponibili.",
+        503,
+      );
+    }
+  }
+  if (act === "cover" && post) {
+    const bytes = Buffer.from(await req.arrayBuffer());
+    if (
+      bytes.length > 950000 ||
+      bytes.length < 12 ||
+      bytes.readUInt16BE() !== 0xffd8 ||
+      bytes.readUInt16BE(bytes.length - 2) !== 0xffd9
+    )
+      return fail("Serve una copertina JPEG entro 950 kB.");
+    return json({ id: await asset(bytes, "jpg") });
+  }
+  if (act === "file" && !post) {
+    const name = req.nextUrl.searchParams.get("id") || "";
+    if (!/^[a-f0-9]{64}\.(jpg|mp3)$/.test(name))
+      return fail("File non valido.");
+    const res = await read(name);
+    if (!res) return fail("File non trovato.", 404);
+    const n = res.data.length;
+    const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/);
+    const start = Number(range?.[1] || 0),
+      end = Math.min(n - 1, Number(range?.[2] || n - 1));
+    if (start >= n || end < start)
+      return new Response(null, {
+        status: 416,
+        headers: { "Content-Range": "bytes */" + n },
+      });
+    return new Response(new Uint8Array(res.data.subarray(start, end + 1)), {
+      status: range ? 206 : 200,
+      headers: {
+        "Content-Type": name.endsWith("mp3") ? "audio/mpeg" : "image/jpeg",
+        "Cache-Control": "private, no-store",
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(end - start + 1),
+        ...(range
+          ? { "Content-Range": "bytes " + start + "-" + end + "/" + n }
+          : {}),
+      },
+    });
+  }
+  if (act === "status" && !post && user === 0) {
+    if (local) return json({ local: true });
+    const { list } = await import("@vercel/blob");
+    let bytes = 0,
+      count = 0,
+      cursor: string | undefined;
+    do {
+      const result = await list({ cursor, limit: 1000 });
+      for (const x of result.blobs) {
+        bytes += x.size;
+        count++;
+      }
+      cursor = result.cursor;
+    } while (cursor);
+    return json({ bytes, count });
+  }
+  if (act !== "library" && act !== "audio")
+    return fail("Risorsa non disponibile.", 404);
+  const { db, etag } = await load();
+  const { names, gift } = config();
+  if (act === "library" && !post)
+    return json({ ...project(db, user), user, names, gift, local });
+  if (!post) return fail("Metodo non valido.", 405);
+  const data = await req.json();
+  if (data.rev !== db.rev) throw new Conflict();
+  if (act === "audio") {
+    const b = db.books.find((x) => x.id === data.id);
+    if (!b) return fail("Scheda assente.", 404);
+    if (!b.audio) {
+      const { mp3 } = await import("@/lib/voice");
+      const buf = mp3(script(b));
+      b.audio = await asset(buf, "mp3");
+      b.duration = Math.round(buf.length / 8000);
+    }
+  } else {
+    const next = view.parse(data);
+    if (
+      db.books.some((b) => !next.books.find((n) => n.id === b.id)) ||
+      db.diary.some(
+        (d) => !next.diary.find((x) => JSON.stringify(d) === JSON.stringify(x)),
+      )
+    )
+      return fail("Ripristino solo per aggiunta. Nessun dato eliminato.", 409);
+    if (new Set(next.books.map((b) => b.id)).size !== next.books.length)
+      return fail("ID duplicati.");
+    for (const b of next.books)
+      b.by = db.books.find((old) => old.id === b.id)?.by ?? user;
+    for (const d of next.diary)
+      if (!db.diary.some((x) => x.id === d.id)) d.by = user;
+    db.books = next.books;
+    db.diary = next.diary;
+    db.profiles[user] = next.me;
+  }
+  db.rev++;
+  await save(db, etag);
+  return json({ ...project(db, user), user, names, gift, local });
+}
+async function safe(req: NextRequest) {
+  try {
+    return await handle(req);
+  } catch (e) {
+    if (e instanceof Conflict)
+      return fail("La biblioteca è cambiata. Ricarica prima di salvare.", 409);
+    if (e instanceof z.ZodError || e instanceof SyntaxError)
+      return fail("Dati incompleti o troppo lunghi.");
+    if (e instanceof Error && e.message === "Capienza")
+      return fail("Catalogo pieno. Esegui un backup.", 413);
+    console.error("Archivio", e instanceof Error ? e.name : "errore");
+    return fail("Archivio non raggiungibile. Riprova tra poco.", 503);
+  }
+}
+export { safe as GET, safe as POST };

@@ -1,0 +1,48 @@
+{
+  "name": "biblioteca-di-famiglia-ai",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "checkpoint": "node scripts/checkpoint.mjs",
+    "prebuild": "node scripts/assets.mjs",
+    "predev": "node scripts/assets.mjs"
+  },
+  "private": true,
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "@fontsource-variable/cormorant-garamond": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@tesseract.js-data/ita": "1.0.0",
+    "@vercel/blob": "3.0.1",
+    "@zxing/browser": "0.2.1",
+    "@zxing/library": "0.23.0",
+    "fflate": "0.8.4",
+    "heic-to": "1.6.7",
+    "lucide-react": "1.94.0",
+    "mespeak": "2.0.2",
+    "next": "16.5.3",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  },
+  "type": "module"
+}

@@ -1,0 +1,82 @@
+import { get, put } from "@vercel/blob";
+import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { digest } from "./access";
+import { archive, fresh, type Archive } from "./schema";
+export const local = !process.env.VERCEL && process.env.LOCAL_ARCHIVE === "1";
+export class Conflict extends Error {}
+export async function read(name: string) {
+  if (local) {
+    try {
+      const data = await readFile("private/db/" + name);
+      return { data, etag: digest(data) };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw e;
+    }
+  }
+  const res = await get(name, { access: "private", useCache: false });
+  if (!res) return null;
+  if (res.statusCode !== 200) throw Error("Lettura");
+  return {
+    data: Buffer.from(await new Response(res.stream).arrayBuffer()),
+    etag: res.blob.etag,
+  };
+}
+export async function write(
+  name: string,
+  data: Buffer,
+  type: string,
+  etag?: string,
+) {
+  if (local) {
+    await mkdir("private/db", { recursive: true });
+    const existing = await read(name);
+    if (existing?.etag !== etag) throw new Conflict();
+    const path = "private/db/" + name;
+    await writeFile(path + ".new", data);
+    await rename(path + ".new", path);
+  } else {
+    try {
+      await put(name, data, {
+        access: "private",
+        addRandomSuffix: false,
+        allowOverwrite: !!etag,
+        ifMatch: etag,
+        contentType: type,
+        cacheControlMaxAge: 60,
+      });
+    } catch (e) {
+      if (
+        e instanceof Error &&
+        /precondition|already exists|condition failed|etag/i.test(
+          e.name + " " + e.message,
+        )
+      )
+        throw new Conflict();
+      throw e;
+    }
+  }
+}
+export async function load() {
+  const item = await read("catalogo-v1.json");
+  return {
+    db: item ? archive.parse(JSON.parse(item.data.toString())) : fresh(),
+    etag: item?.etag,
+  };
+}
+export async function save(db: Archive, etag?: string) {
+  const bytes = Buffer.from(JSON.stringify(archive.parse(db)));
+  if (bytes.length > 3600000) throw Error("Capienza");
+  await write("catalogo-v1.json", bytes, "application/json", etag);
+}
+export async function asset(data: Buffer, type: "jpg" | "mp3") {
+  const id = digest(data),
+    name = id + "." + type;
+  if (!(await read(name)))
+    try {
+      await write(name, data, type === "jpg" ? "image/jpeg" : "audio/mpeg");
+    } catch (e) {
+      if (!(e instanceof Conflict)) throw e;
+    }
+  return id;
+}
