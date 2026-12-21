@@ -1,3 +1,7 @@
+## Lettura · revisione 13 confermata
+
+Completate e rilette 71 schede, comprese le prime 35 nuove edizioni. Restano i numeri 36–50 e un record storico non identificabile. Verificare sempre la revisione attuale e riprendere da LETTURA.md. I copioni sono testo. Il lotto non crea audio né modifica i profili. Codice in produzione 14f05dc.
+
 ## Lettura · verifica della revisione 11
 
 Produzione aggiornata al codice 14f05dc. Prove riuscite su Chromium, WebKit con profilo iPhone simulato e sito pubblico. Nessun test con telefono fisico. Risposta di lettura compressa verificata su due ampiezze. Una prova MP3 su richiesta di 119,80 secondi in produzione. Nessuna traccia permanente.
