@@ -45,6 +45,7 @@ import { norm, related, mmss, split } from "@/lib/reading";
 import Add from "./Add";
 import { StudyPanel, Chat } from "./Study";
 import Player from "./Player";
+import Sync from "./Sync";
 import Explore from "./Explore";
 function Mark() {
   return (
@@ -333,36 +334,42 @@ export default function App() {
       },
     });
   const generate = async (data: Session, id: string) =>
-    post("audio", { rev: data.rev, id });
+    post("audio", { rev: data.rev, user: data.user, id });
+  async function closeGift() {
+    if (user === 1 && !me.opened && !(await post("opened", {}))) return;
+    setGift(false);
+  }
   if (gift)
     return (
       <main className="gift">
         <div className="letter">
-          <button
-            onClick={() => {
-              setGift(false);
-              if (user === 1) void save({ me: { ...me, opened: true } });
-            }}
-            className="skip"
-          >
+          <button disabled={waiting} onClick={closeGift} className="skip">
             Salta <X size={17} />
           </button>
           <Mark />
           <div className="ornament">✦</div>
           <p>{s.gift}</p>
-          <button
-            className="primary"
-            onClick={() => {
-              setGift(false);
-              if (user === 1) void save({ me: { ...me, opened: true } });
-            }}
-          >
+          {error && (
+            <div role="alert">
+              Non ho potuto confermare l’apertura. Controlla la rete e riprova.
+            </div>
+          )}
+          <button className="primary" disabled={waiting} onClick={closeGift}>
             Apri la tua biblioteca <ArrowRight />
           </button>
         </div>
       </main>
     );
   const day = books[Math.floor(new Date().getTime() / 86400000) % books.length];
+  const sync = !player && (
+    <Sync
+      key={page}
+      session={s}
+      apply={setS}
+      waiting={waiting}
+      offline={offline}
+    />
+  );
   const episode = player.startsWith("dialogo-");
   const track = books.find(
       (b) => b.id === player || "dialogo-" + b.id === player,
@@ -840,6 +847,7 @@ export default function App() {
                 </button>
               </div>
             </section>
+            {sync}
             {latest && (
               <button
                 className="line"
@@ -926,6 +934,7 @@ export default function App() {
               <h1>{page}</h1>
               {add}
             </div>
+            {sync}
             <div className="filters">
               <label className="search">
                 <Search />

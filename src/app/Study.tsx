@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { MessagesSquare, Sparkles } from "lucide-react";
 import {
   cards,
+  checkAnswer,
+  steps,
   lines,
   source,
   sample,
@@ -59,6 +61,8 @@ export async function enrich(
     current = next;
   });
   if (!voice) return current;
+  if (signal.aborted)
+    throw Error("Studio salvato. Puoi creare gli MP3 dalla scheda.");
   status("Preparazione della sintesi audio e del podcast…");
   const next = await generate(current, b.id);
   if (!next)
@@ -200,6 +204,7 @@ export function StudyPanel({
     choice = useChoice(s, job.busy);
   const [voice, setVoice] = useState(true);
   const parts = b.study?.parts || [];
+  const review = checkAnswer(parts.join("\n"), [sample(source(b))]);
   if (source(b).length < 70)
     return (
       <p className="fine">
@@ -216,6 +221,7 @@ export function StudyPanel({
         <>
           <h2>In breve</h2>
           <p>{parts[0]}</p>
+          {review && <p className="source-check">{review}</p>}
           <p className="fine">
             {b.study.engine === "locale"
               ? "Qwen3 sul dispositivo"
@@ -270,6 +276,19 @@ export function StudyPanel({
             : "Sintesi, mappa, ripasso e dialogo"}
         </summary>
         {choice.ui}
+        {parts.length > 0 && parts.length < steps.length && (
+          <p className="fine">
+            {choice.id === b.study?.engine
+              ? "Parti salvate " +
+                parts.length +
+                " di " +
+                steps.length +
+                ". Prossima parte — " +
+                steps[parts.length][0] +
+                "."
+              : "Con un motore diverso lo studio ricomincia dalla sintesi."}
+          </p>
+        )}
         <p className="fine">
           La scheda e gli eventuali MP3 saranno visibili a entrambi i profili.
           Un nuovo studio sostituisce la versione AI precedente.
@@ -302,7 +321,9 @@ export function StudyPanel({
           }
         >
           <Sparkles size={17} />
-          {parts.length === 1
+          {parts.length > 0 &&
+          parts.length < steps.length &&
+          choice.id === b.study?.engine
             ? "Riprendi lo studio"
             : parts.length === 4
               ? "Rigenera la scheda AI"
@@ -316,6 +337,7 @@ export function StudyPanel({
 type Turn = {
   question: string;
   answer: string;
+  review: string;
   refs: ReturnType<typeof evidence>;
 };
 export function Chat({
@@ -355,10 +377,11 @@ export function Chat({
       ) : (
         <>
           {choice.ui}
-          {turns.map(({ question, answer, refs }, i) => (
+          {turns.map(({ question, answer, review, refs }, i) => (
             <article key={i}>
               <strong>{question}</strong>
               <p className="quote">{answer}</p>
+              {review && <p className="source-check">{review}</p>}
               <details>
                 <summary>Brani consultati · {refs.length}</summary>
                 {refs.map((r) => (
@@ -394,7 +417,13 @@ export function Chat({
                   ),
                 );
                 if (!answer) throw Error("Nessuna risposta, riprova.");
-                setTurns([...turns, { question, answer, refs }].slice(-6));
+                const review = checkAnswer(
+                  answer,
+                  refs.map((r) => r.passage),
+                );
+                setTurns(
+                  [...turns, { question, answer, review, refs }].slice(-6),
+                );
                 setQuery("");
               });
             }}

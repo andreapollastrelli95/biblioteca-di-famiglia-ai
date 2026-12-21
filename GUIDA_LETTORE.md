@@ -19,4 +19,6 @@ Le conversazioni AI si cancellano uscendo dalla schermata. Gli appunti e i progr
 
 ## Comodità
 
+Sulla Home, in Biblioteca o in Audioteca, tocca **Sincronizza** per vedere le modifiche salvate su un altro dispositivo. L’app controlla anche quando ritorni alla finestra o torna la rete. Chiudi il lettore audio prima di sincronizzare. Se stai scrivendo un appunto, salvalo prima di cambiare dispositivo.
+
 Tocca la tua iniziale per cambiare il colore della pagina o scegliere **Modalità semplice** con testo più grande. Su iPhone, in Safari, usa Condividi e **Aggiungi alla schermata Home**. Su un dispositivo condiviso scegli sempre **Esci**. Per accedere all’archivio serve internet.

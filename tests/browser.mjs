@@ -1,4 +1,4 @@
-import { chromium, webkit } from "@playwright/test";
+import { chromium, webkit, devices, request } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { randomBytes, createHash } from "node:crypto";
@@ -55,6 +55,7 @@ const errors = [];
 async function setup(b, width, height) {
   browser = await b.launch({ headless: true });
   const ctx = await browser.newContext({
+    ...(width < 600 ? devices[b === webkit ? "iPhone 13" : "Pixel 7"] : {}),
     viewport: { width, height },
     locale: "it-IT",
   });
@@ -111,11 +112,34 @@ try {
     (await fetch(base + "/api/library", { method: "POST" })).status,
     403,
   );
+  const headers = { "X-Biblioteca": "1", Origin: base };
+  for (const origin of [
+    "null",
+    "https://127.0.0.1:39171",
+    "https://example.org",
+  ]) {
+    const r = await fetch(base + "/api/challenge", {
+      method: "POST",
+      headers: { ...headers, Origin: origin },
+    });
+    assert.equal(r.status, 403);
+  }
   await setup(chromium, 1360, 820);
   await shot("desktop");
   await axe("accesso");
   await login(0);
   await wait("Il primo scaffale");
+  const phone = await browser.newContext({
+    ...devices["Pixel 7"],
+    locale: "it-IT",
+  });
+  const second = await phone.newPage();
+  await second.goto(base);
+  await second.getByLabel("Codice personale", { exact: true }).fill(codes[0]);
+  await second.getByRole("button", { name: "Entra in biblioteca" }).click();
+  await second.getByText("Il primo scaffale").waitFor();
+  await second.getByRole("button", { name: "Sincronizza" }).click();
+  await second.getByText("Già aggiornata").waitFor();
   await shot("home");
   await axe("home");
   await click("Aggiungi un libro");
@@ -136,6 +160,27 @@ try {
   const db = await (await p.request.get(base + "/api/library")).json();
   assert.equal(db.books.length, 1);
   const b = db.books[0];
+  assert.equal(
+    (
+      await p.request.post(base + "/api/library", {
+        headers,
+        data: { ...db, user: 1 },
+      })
+    ).status(),
+    403,
+  );
+  assert.equal(
+    (
+      await p.request.post(base + "/api/opened", { headers, data: {} })
+    ).status(),
+    404,
+  );
+  await second.bringToFront();
+  await second.evaluate(() => window.dispatchEvent(new Event("online")));
+  await second.getByText("Ultimi libri aggiunti").waitFor();
+  await second.getByText(b.title, { exact: true }).first().waitFor();
+  await p.bringToFront();
+  log("OK sincronizzazione tra due sessioni, nessuna ricarica");
   assert(b.audio);
   assert(b.podcast);
   assert.notEqual(b.audio, b.podcast);
@@ -144,6 +189,22 @@ try {
   });
   assert.equal(mp.status(), 206);
   assert.equal((await mp.body()).length, 128);
+  const suffix = await p.request.get(
+    base + "/api/file?id=" + b.audio + ".mp3",
+    {
+      headers: { Range: "bytes=-80" },
+    },
+  );
+  assert.equal(suffix.status(), 206);
+  assert.equal((await suffix.body()).length, 80);
+  assert.equal(
+    (
+      await p.request.get(base + "/api/file?id=" + b.audio + ".mp3", {
+        headers: { Range: "bytes=100-2" },
+      })
+    ).status(),
+    416,
+  );
   await p.getByRole("button", { name: /Ascolta ·/ }).click();
   await p.waitForFunction(
     () => document.querySelector("audio")?.currentTime > 1.3,
@@ -174,8 +235,21 @@ try {
   const archive = await downloaded;
   await archive.saveAs("tmp/qa.zip");
   await p.getByText(/Download richiesto\./).waitFor();
+  const prior = await request.newContext({
+    storageState: await p.context().storageState(),
+  });
+  assert.equal((await prior.get(base + "/api/library")).status(), 200);
   await click("Esci dalla biblioteca");
   await wait("Bentornato");
+  assert.equal((await prior.get(base + "/api/library")).status(), 401);
+  assert.equal(
+    (await prior.get(base + "/api/file?id=" + b.audio + ".mp3")).status(),
+    401,
+  );
+  await prior.dispose();
+  assert.equal((await second.request.get(base + "/api/library")).status(), 200);
+  await phone.close();
+  log("OK revoca sul server, seconda sessione indipendente");
   assert.equal(
     (await p.request.get(base + "/api/file?id=" + b.audio + ".mp3")).status(),
     401,
@@ -183,6 +257,20 @@ try {
   await login(1);
   await wait("Apri la tua biblioteca");
   await shot("gift");
+  const unopened = await (await p.request.get(base + "/api/library")).json();
+  assert.equal(unopened.me.opened, false);
+  const protectedGift = await p.request.post(base + "/api/library", {
+    headers,
+    data: { ...unopened, me: { ...unopened.me, opened: true } },
+  });
+  assert.equal((await protectedGift.json()).me.opened, false);
+  await p.route("**/api/opened", (r) => r.abort(), { times: 1 });
+  await click("Apri la tua biblioteca");
+  await p.getByText(/Non ho potuto confermare/).waitFor();
+  assert.equal(
+    (await (await p.request.get(base + "/api/library")).json()).me.opened,
+    false,
+  );
   await click("Apri la tua biblioteca");
   await wait("Ultimi libri aggiunti");
   await p.waitForTimeout(500);
@@ -328,6 +416,21 @@ try {
   await p.goto(base);
   await wait("Ultimi libri aggiunti");
   await p.evaluate(() => navigator.serviceWorker.ready);
+  assert(
+    await p.evaluate(async () => {
+      const entries = await Promise.all(
+        (await caches.keys()).map(async (key) =>
+          (await (await caches.open(key)).keys()).map(
+            (r) => new URL(r.url).pathname,
+          ),
+        ),
+      );
+      return (
+        entries.flat().includes("/offline.html") &&
+        !entries.flat().some((p) => p.startsWith("/api/"))
+      );
+    }),
+  );
   await p.context().setOffline(true);
   await p.reload();
   await wait("La biblioteca è offline");

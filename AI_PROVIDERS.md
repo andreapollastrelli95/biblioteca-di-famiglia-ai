@@ -8,6 +8,18 @@ La PWA su Vercel esegue OCR e lettura dei codici sul dispositivo. Open Library p
 
 Per un dispositivo con poca memoria il candidato da approfondire è **Cloudflare Workers AI su Workers Free**, per la politica di conservazione dell’inferenza standard e il limite esplicito. **Groq Free con conservazione disabilitata** è la seconda scelta. Entrambi hanno un adattatore server inattivo. Nessuna escalation automatica verso un servizio a consumo. Per attivarne uno servono piano effettivamente gratuito, account ammissibile, licenza del modello corrente, verifica della disponibilità e autorizzazione informata sul contenuto da inviare. Nessuna di queste API è necessaria per l’uso attuale.
 
+## Gemini in Italia, tre situazioni diverse
+
+L’[Italia è una regione disponibile](https://aistudio.google.com/docs/available-regions). Il [listino con quota gratuita](https://aistudio.google.com/docs/pricing) va letto insieme alle [condizioni aggiuntive per Gemini API e AI Studio](https://aistudio.google.com/docs/terms), in vigore dal 23 marzo 2026, sezioni *Use Restrictions*, *Unpaid Services* e *Paid Services*.
+
+| Uso | Conseguenza per il progetto |
+|---|---|
+| Una persona sul proprio dispositivo | Uno sviluppatore adulto può valutare la quota gratuita per prove professionali idonee senza offrire un’app ad altri. Google esclude l’uso consumer di questi strumenti. L’uso personale di questa biblioteca come lettore non rientra nelle finalità indicate. Le app Gemini per consumatori sono un prodotto diverso. |
+| Due familiari con accesso riservato | L’app viene messa a disposizione di un altro utente in Italia. Il testo impone i servizi a pagamento nel SEE, senza eccezione individuata per parenti, inviti, password o assenza di profitto. |
+| Distribuzione pubblica nel SEE | Vale lo stesso requisito. Vanno rispettate anche le condizioni sull’età e sul pubblico che può ragionevolmente accedere all’app. Rendere pubblico il solo codice sorgente non offre di per sé un servizio Gemini. |
+
+Nel SEE le regole sul trattamento dei dati dei servizi a pagamento si applicano anche alla quota gratuita. Questa clausola sulla privacy non cambia le condizioni di distribuzione. Per Gemini API Google considera a pagamento l’accesso tramite un progetto Cloud associato a fatturazione attiva. Non è compatibile con il vincolo di questa biblioteca. Nessuna chiamata di prova, fatturazione o trasmissione di testi a Google.
+
 ## Costi, limiti e accesso
 
 Le cifre tra parentesi indicano tetti aritmetici su 30 giorni. Non sono crediti mensili cumulabili. Quattro generazioni compongono una scheda completa, una per turno di chat. Le chiamate di catalogo e l’audio sono separati.

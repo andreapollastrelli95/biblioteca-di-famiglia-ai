@@ -28,6 +28,13 @@
   padding-block: 1rem;
   border-top: 1px solid var(--line);
 }
+.source-check {
+  padding: 0.8rem 1rem;
+  border-inline-start: 3px solid #986a24;
+  background: #f8eaca;
+  color: #512f17;
+  font-size: 0.95em;
+}
 * {
   box-sizing: border-box;
 }
@@ -505,6 +512,15 @@ nav [aria-current]:hover {
   padding-top: 34px;
   padding-bottom: 58px;
   min-height: 74svh;
+}
+.sync {
+  justify-content: flex-end;
+  margin: 8px 0 12px;
+  font-size: 0.94em;
+}
+.sync button {
+  font-weight: 650;
+  min-height: 44px;
 }
 .hero {
   padding: clamp(38px, 5vw, 78px);

@@ -15,8 +15,11 @@ export function config() {
   );
   return z
     .object({
-      names: z.array(z.string()).length(2),
-      hashes: z.array(z.string().regex(/^[a-f0-9]{64}$/)).length(2),
+      names: z.array(z.string().trim().min(1)).length(2),
+      hashes: z
+        .array(z.string().regex(/^[a-f0-9]{64}$/))
+        .length(2)
+        .refine(([a, b]) => a !== b),
       key: z.string().min(48),
       gift: z.string(),
     })

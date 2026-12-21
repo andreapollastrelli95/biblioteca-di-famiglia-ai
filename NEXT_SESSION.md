@@ -1,4 +1,8 @@
-# Riprendere da Cursor
+# Ripresa del progetto
+
+Verificare il ramo sviluppo/sessioni-sincronizzazione rispetto a main. I test ora includono revoca sul server, due browser indipendenti, conferma della dedica dopo una disconnessione e ripresa AI. Non provare l’apertura con il destinatario reale. Usare il test isolato tests/browser.mjs. Prima del rilascio leggere le note su sessioni e quote in SECURITY e COSTS_AND_LIMITS.
+
+## Riferimento precedente
 
 1. Per usare l’app basta [aprire la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). La postazione di sviluppo può restare spenta.
 2. Per il codice aprire in Cursor la cartella clonata dal [repository pubblico](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai). Seguire AGENTS e SETUP. Il ramo di riferimento è main. Il codice pubblicato su Vercel corrisponde a fb32062, seguito da documentazione.

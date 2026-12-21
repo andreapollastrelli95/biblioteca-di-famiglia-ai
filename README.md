@@ -9,6 +9,8 @@ L’accesso HTTPS è attivo. Fotografie e codici a barre sono letti sul disposit
 
 [Motore di studio](AI_ENGINE.md) · [Confronto fra fornitori](AI_PROVIDERS.md) · [Costi e capienza](COSTS_AND_LIMITS.md) · [Prossimo lavoro](NEXT_SESSION.md)
 
+In Home, Biblioteca e Audioteca puoi usare **Sincronizza** per controllare i cambiamenti salvati da un altro dispositivo. La generazione AI salva ogni parte completata. Per continuare una scheda interrotta seleziona **Riprendi lo studio** con lo stesso motore.
+
 ## Avvio locale
 Su Node.js 24 con npm eseguire i seguenti comandi nella copia di lavoro. Prima del setup si può inserire una dedica in private/dedica.txt. Usare nomi scelti in locale.
 

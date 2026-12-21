@@ -151,6 +151,40 @@ export function tidy(text: string) {
     .trim()
     .slice(0, 3200);
 }
+// Segnali di controllo, non un giudizio di verità. Confronta solo numeri
+// scritti in cifre, non tenta di trasformare quantità espresse in parole.
+export function checkAnswer(text: string, passages: string[]) {
+  const invalid = new Set<string>();
+  const plain = text
+    .replace(/^\s*\d{1,2}[.)]\s+/gm, "")
+    .replace(/\[(\d+)\]/g, (label, index) => {
+      if (Number(index) < 1 || Number(index) > passages.length)
+        invalid.add(label);
+      return "";
+    });
+  const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)*/g) || [];
+  const seen = new Set(passages.flatMap(numbers));
+  const missing = [...new Set(numbers(plain).filter((n) => !seen.has(n)))];
+  return [
+    ...(invalid.size
+      ? [
+          "Rimandi assenti dai brani consultati (" +
+            [...invalid].slice(0, 5).join(", ") +
+            ").",
+        ]
+      : []),
+    ...(missing.length
+      ? [
+          "Cifre da controllare nell’originale (" +
+            missing
+              .slice(0, 5)
+              .map((n) => n.slice(0, 24))
+              .join(", ") +
+            "). Non compaiono in questa forma nei brani e potrebbero essere scritte in lettere.",
+        ]
+      : []),
+  ].join(" ");
+}
 export function lines(text: string) {
   return text
     .split(/\n+/)
@@ -257,6 +291,7 @@ export async function study(
       : [];
   const passage = sample(raw);
   for (let i = parts.length; i < steps.length; i++) {
+    if (signal.aborted) throw cancelled();
     const [label, task, tokens] = steps[i];
     const report = (msg: string) =>
       notify(i + 1 + " di " + steps.length + " · " + label + " · " + msg);
@@ -269,14 +304,13 @@ export async function study(
       throw Error("Risposta insufficiente. Riprova da questa scheda.");
     const review = i === 3 ? reviewDialogue(value, passage) : undefined;
     parts.push(review?.text ?? value);
-    if (i === 0 || i === steps.length - 1)
-      await checkpoint({
-        parts: [...parts],
-        engine: engine.id,
-        guided: review?.guided,
-        partial: passage !== raw,
-        created: new Date().toISOString(),
-      });
+    await checkpoint({
+      parts: [...parts],
+      engine: engine.id,
+      guided: review?.guided,
+      partial: passage !== raw,
+      created: new Date().toISOString(),
+    });
   }
 }
 export function evidence(books: Book[], q: string) {

@@ -1,6 +1,9 @@
 # Attività e criteri di verifica
 
 ## Eseguito
+- [x] Registro server delle sessioni, revoca individuale, sfida utilizzabile una sola volta e verifica del profilo nei salvataggi.
+- [x] Controllo di sincronizzazione al ritorno e manuale nelle tre viste principali, conferma dedicata per il regalo.
+- [x] Salvataggio delle quattro fasi AI, ripresa dopo l’interruzione e avvisi per cifre e rimandi non riscontrati.
 - [x] Configurazione sensibile solo per la produzione, prova firmata lato dispositivo, controllo degli accessi e del primo ingresso.
 - [x] Vercel Blob privato, revisione, isolamento delle informazioni personali, controllo fra sessioni e dopo un rilascio, nessuna modifica a Supabase.
 - [x] Catalogo, OCR italiano, codici a barre, foto progressive, documenti, controllo manuale, Open Library e versioni.

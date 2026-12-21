@@ -1,5 +1,11 @@
 # Consegna del 21 dicembre 2026
 
+## Aggiornamento in collaudo
+
+Dal ramo sviluppo/sessioni-sincronizzazione si introducono registro privato delle sessioni, conferma separata del regalo, sincronizzazione al ritorno e avanzamento AI salvato a ogni fase. I cookie emessi dalla versione precedente richiederanno un nuovo accesso. Nessuna modifica alle credenziali o allo schema del catalogo. Il biglietto e il QR sono già pronti nella cartella locale esclusa da Git. Verificare su Vercel la versione effettivamente distribuita prima di riprendere.
+
+## Rilascio precedente
+
 La versione funzionale [fb32062](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/fb32062e439f4bf1a6453deb0fba82c5b832542e) è distribuita sul progetto Vercel dedicato. Il commit di consegna contiene solo documenti. Usare main come riferimento dopo l’integrazione da sviluppo/online-ai. GitHub non distribuisce automaticamente. Non ricaricare la cartella di lavoro su Vercel.
 
 ## Stato verificato

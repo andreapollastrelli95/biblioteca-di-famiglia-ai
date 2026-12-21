@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   cards,
+  checkAnswer,
   reviewDialogue,
   source,
   study,
@@ -82,11 +83,56 @@ test("studio interrompibile, ripresa e audio utilizzano i dati generati", async 
     },
   );
   assert.equal(n, 4);
-  assert.equal(saved[1].parts.length, 4);
-  const updated = { ...b, study: saved[1] };
+  assert.deepEqual(
+    saved.map((x) => x.parts.length),
+    [1, 2, 3, 4],
+  );
+  const updated = { ...b, study: saved[3] };
   assert(script(updated).includes(answers[0]));
   assert(dialogue(updated).includes("Una piena."));
   assert.equal(cards(answers[3]).length, 2);
+});
+test("ripresa dopo la mappa, senza ricalcolare le prime tre fasi", async () => {
+  const partial: Study = {
+    engine: "locale",
+    parts: ["Sintesi iniziale", "Approfondimento", "Mappa delle idee"],
+    partial: false,
+    created: new Date().toISOString(),
+  };
+  const calls: string[] = [];
+  const engine: Provider = {
+    id: "locale",
+    async generate(input) {
+      calls.push(input.prompt);
+      return "Dove? Al fiume.\nQuando? Al mattino.";
+    },
+  };
+  const saved: Study[] = [];
+  await study(
+    { ...b, study: partial },
+    engine,
+    () => {},
+    new AbortController().signal,
+    async (v) => {
+      saved.push(v);
+    },
+  );
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /dialogo radiofonico/);
+  assert.deepEqual(saved[0].parts.slice(0, 3), partial.parts);
+  assert.equal(saved[0].parts.length, 4);
+});
+test("segnala cifre e rimandi assenti e riconosce le liste numerate", () => {
+  const sources = ["Nel 1952, la piena raggiunse 3,5 metri."];
+  assert.equal(
+    checkAnswer("1. Acqua alta 3,5 metri [1].\n2. Era il 1952.", sources),
+    "",
+  );
+  const flags = checkAnswer("Era il 1953 [4], con 35 metri [0].", sources);
+  assert.match(flags, /1953/);
+  assert.match(flags, /35/);
+  assert.match(flags, /\[4\]/);
+  assert.match(flags, /\[0\]/);
 });
 test("domande incomplete diventano carte tratte dal brano", () => {
   const broken = reviewDialogue(

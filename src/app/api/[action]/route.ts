@@ -2,14 +2,8 @@ import { unpack, streamJSON } from "@/lib/codec";
 import { external, complete } from "@/lib/cloud-ai";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  token,
-  verify,
-  age,
-  config,
-  identify,
-  issueChallenge,
-} from "@/lib/access";
+import { age, config, identify, issueChallenge } from "@/lib/access";
+import { begin, current, revoke } from "@/lib/sessions";
 import { load, read, save, asset, Conflict, local } from "@/lib/storage";
 import { project, view } from "@/lib/schema";
 import { dialogue, script, isbn } from "@/lib/reading";
@@ -90,17 +84,23 @@ async function catalog(q: string) {
 async function handle(req: NextRequest) {
   const act = req.nextUrl.pathname.split("/").pop()!;
   const post = req.method === "POST";
+  const origin = req.headers.get("origin");
+  const scheme = process.env.VERCEL ? "https:" : req.nextUrl.protocol;
   if (
     post &&
     (req.headers.get("x-biblioteca") !== "1" ||
-      (req.headers.has("origin") &&
-        new URL(req.headers.get("origin")!).host !== req.headers.get("host")))
+      (origin !== null && origin !== scheme + "//" + req.headers.get("host")) ||
+      req.headers.get("sec-fetch-site") === "cross-site")
   )
     return fail("Origine non valida.", 403);
   if (Number(req.headers.get("content-length")) > 3800000)
     return fail("File troppo grande.", 413);
-  if (!process.env.FAMILY_CONFIG && (act === "library" || act === "login"))
+  if (
+    !process.env.FAMILY_CONFIG ||
+    (process.env.VERCEL && process.env.VERCEL_ENV !== "production")
+  )
     return fail("Accessi non ancora configurati.", 503);
+  const credential = req.cookies.get(cookie)?.value;
   const challengeCookie = cookie + "-accesso";
   const opts = {
     secure: !!process.env.VERCEL,
@@ -132,20 +132,18 @@ async function handle(req: NextRequest) {
           })
           .strict()
           .parse(await req.json());
-    const user = form
-      ? identify(
-          form.nonce,
-          form.proof,
-          req.cookies.get(challengeCookie)?.value,
-        )
-      : -1;
+    const ticket = req.cookies.get(challengeCookie)?.value || "";
+    const user = form ? identify(form.nonce, form.proof, ticket) : -1;
+    const session =
+      form && user >= 0 ? await begin(user, form.nonce, ticket) : undefined;
+    if (logout) await revoke(credential);
     const res =
-      !logout && user < 0
+      !logout && !session
         ? fail("Controlla il codice di accesso.", 401)
         : json({ ok: true });
     res.cookies.set(challengeCookie, "", { ...opts, maxAge: 0 });
-    if (!logout && user < 0) return res;
-    res.cookies.set(cookie, logout ? "" : token(user), {
+    if (!logout && !session) return res;
+    res.cookies.set(cookie, session || "", {
       secure: !!process.env.VERCEL,
       httpOnly: true,
       sameSite: "lax",
@@ -154,7 +152,7 @@ async function handle(req: NextRequest) {
     });
     return res;
   }
-  const user = verify(req.cookies.get(cookie)?.value);
+  const user = await current(credential);
   if (user < 0) return fail("Accedi alla biblioteca.", 401);
   if (post && limited("write" + user, 75))
     return fail("Attendi un minuto e riprova.", 429);
@@ -244,13 +242,20 @@ async function handle(req: NextRequest) {
     const res = await read(name);
     if (!res) return fail("File non trovato.", 404);
     const n = res.data.length;
-    const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/);
-    const start = Number(range?.[1] || 0),
-      end = Math.min(n - 1, Number(range?.[2] || n - 1));
-    if (start >= n || end < start)
+    const requestRange = req.headers.get("range");
+    const range = requestRange?.match(/^bytes=(\d*)-(\d*)$/);
+    const suffix = range?.[1] === "";
+    const start = suffix
+        ? Math.max(0, n - Number(range?.[2]))
+        : Number(range?.[1] || 0),
+      end = suffix ? n - 1 : Math.min(n - 1, Number(range?.[2] || n - 1));
+    if ((requestRange !== null && !range) || start >= n || end < start)
       return new Response(null, {
         status: 416,
-        headers: { "Content-Range": "bytes */" + n },
+        headers: {
+          "Content-Range": "bytes */" + n,
+          "Cache-Control": "private, no-store",
+        },
       });
     return new Response(new Uint8Array(res.data.subarray(start, end + 1)), {
       status: range ? 206 : 200,
@@ -281,11 +286,32 @@ async function handle(req: NextRequest) {
     } while (cursor);
     return json({ bytes, count });
   }
-  if (act !== "library" && act !== "audio")
+  if (act === "opened" && (user !== 1 || !post))
+    return fail("Risorsa non disponibile.", 404);
+  if (act !== "library" && act !== "audio" && act !== "opened")
     return fail("Risorsa non disponibile.", 404);
   const { db, etag } = await load();
   const { names, gift } = config();
-  if (act === "library" && !post)
+  if (
+    act === "library" &&
+    !post &&
+    req.headers.get("x-biblioteca-versione") === user + "." + db.rev
+  )
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Cache-Control": "private, no-store",
+        Vary: "Cookie, X-Biblioteca-Versione",
+      },
+    });
+  // La conferma usa la versione corrente sul server. Una modifica avvenuta
+  // durante la lettura della dedica non deve sovrascrivere il profilo.
+  if (act === "opened" && !db.profiles[user].opened) {
+    db.profiles[user].opened = true;
+    db.rev++;
+    await save(db, etag);
+  }
+  if ((act === "library" && !post) || act === "opened")
     return streamJSON({
       ...project(db, user),
       user,
@@ -309,7 +335,9 @@ async function handle(req: NextRequest) {
       return fail("Archivio compresso non valido.", 400);
     }
   } else data = await req.json();
-  if (data.rev !== db.rev) throw new Conflict();
+  if (data?.rev !== db.rev) throw new Conflict();
+  if (data.user !== user)
+    return fail("Il profilo è cambiato. Accedi di nuovo.", 403);
   if (act === "audio") {
     const b = db.books.find((x) => x.id === data.id);
     if (!b) return fail("Scheda assente.", 404);
@@ -357,6 +385,8 @@ async function handle(req: NextRequest) {
     for (const d of next.diary) if (!known.has(d.id)) d.by = user;
     db.books = next.books;
     db.diary = next.diary;
+    // Solo la conferma esplicita nella schermata del regalo cambia questo campo.
+    next.me.opened = db.profiles[user].opened;
     db.profiles[user] = next.me;
   }
   db.rev++;

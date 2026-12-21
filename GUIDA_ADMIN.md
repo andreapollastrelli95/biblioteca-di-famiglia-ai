@@ -20,5 +20,7 @@ Per risparmiare spazio disattiva **Salva anche gli MP3** e crea l’audio solo q
 La generazione è facoltativa e usa il dispositivo corrente. Le opzioni di inserimento si ricordano nella scheda del browser. Un telefono con memoria insufficiente può usare le schede preparate da un altro dispositivo. La GPU è sperimentale e si può disabilitare. I connettori esterni sono spenti. Leggi [dati e trattamento](AI_PROVIDERS.md) prima di valutarne l’attivazione.
 
 ## Manutenzione
+La prima volta dopo l’aggiornamento delle sessioni occorre inserire di nuovo il proprio codice. Uscire da un dispositivo lascia connessi gli altri. Verificare che l’uscita si sia conclusa prima di consegnare un dispositivo condiviso.
+
 Se compare un conflitto fra dispositivi conserva le modifiche testuali non salvate, ricarica e riapplicale. Per un audio mancante apri la scheda e premi **Crea MP3**. Se una foto non è leggibile riprova con luce uniforme o inserisci il titolo. Evita materiali sensibili e usa solo documenti che hai diritto di condividere.
 Per distribuzione e cambio computer segui [SETUP](SETUP.md).

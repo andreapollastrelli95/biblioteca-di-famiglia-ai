@@ -8,6 +8,9 @@ const folder = process.env.TEST_STORAGE?.match(/^qa-[a-z0-9]+$/)
   ? "tmp/" + process.env.TEST_STORAGE + "/"
   : "private/db/";
 export class Conflict extends Error {}
+// Sul server locale le richieste possono superarsi tra lettura e rename.
+// In cloud la stessa garanzia è fornita da ifMatch sul Blob.
+let localWrites: Promise<void> = Promise.resolve();
 export async function read(name: string) {
   if (local) {
     try {
@@ -33,12 +36,16 @@ export async function write(
   etag?: string,
 ) {
   if (local) {
-    await mkdir(folder, { recursive: true });
-    const existing = await read(name);
-    if (existing?.etag !== etag) throw new Conflict();
-    const path = folder + name;
-    await writeFile(path + ".new", data);
-    await rename(path + ".new", path);
+    const task = localWrites.then(async () => {
+      await mkdir(folder, { recursive: true });
+      const existing = await read(name);
+      if (existing?.etag !== etag) throw new Conflict();
+      const path = folder + name;
+      await writeFile(path + ".new", data);
+      await rename(path + ".new", path);
+    });
+    localWrites = task.catch(() => {});
+    await task;
   } else {
     try {
       await put(name, data, {

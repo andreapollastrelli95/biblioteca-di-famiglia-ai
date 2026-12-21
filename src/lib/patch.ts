@@ -10,6 +10,7 @@ export function patch(before: Session, change: Partial<Session>) {
   });
   return {
     patch: true,
+    user: before.user,
     rev: change.rev ?? before.rev,
     me: change.me ?? before.me,
     books,
