@@ -1,9 +1,19 @@
-# Attività
-- [x] Verificare identità, costi e termini, impostare repository e controlli.
-- [x] Nucleo locale e test con due profili.
-- [x] Deploy pubblico con accessi disattivati e verifica anonima del sito.
-- [x] QR, stampa, recupero archivio sintetico e cambio di postazione tramite clone.
-- [x] Controlli RLS in PostgreSQL incorporato e prova WebKit tramite Actions.
-- [ ] Confermare attivazione privata e testare account reali online.
-- [ ] Verificare smartphone fisici, HEIC, uso a schermo bloccato e installazione.
-- [ ] Servizio AI ed elaborazioni avanzate solo se consentiti dai termini e dal budget.
+# Attività e criteri di verifica
+
+## Eseguito
+- [x] Configurazione sensibile solo per la produzione, prova firmata lato dispositivo, controllo degli accessi e del primo ingresso.
+- [x] Vercel Blob privato, revisione, isolamento delle informazioni personali, controllo fra sessioni e dopo un rilascio, nessuna modifica a Supabase.
+- [x] Catalogo, OCR italiano, codici a barre, foto progressive, documenti, controllo manuale, Open Library e versioni.
+- [x] Modello generativo sul dispositivo, studio, mappa a rami, ripasso, domande, riferimenti, confronto e chat temporanea. Adattatori server facoltativi inattivi.
+- [x] Sintesi vocale e secondo MP3, avanzamento, preferiti, diario, ripristino e backup frazionato.
+- [x] Biglietto e QR verificati localmente, raggiungibilità pubblica da una macchina esterna, prove con Chromium e WebKit.
+- [x] Confronto delle alternative, simulazione per 1.000 titoli, scansione del codice, istruzioni per la seconda postazione.
+
+## Priorità successive
+- [ ] Provare con smartphone fisici iOS e Android. Verificare installazione, memoria, durata della generazione, foto reali, HEIC, audio a schermo bloccato e sincronizzazione. Usare profili di prova fuori produzione per i flussi che consumano il regalo.
+- [ ] Migliorare l’italiano e la fedeltà. Misurare il numero di fatti errati, nomi, date e citazioni su estratti legittimi. Valutare un modello locale più grande solo su dispositivi adatti. Non usare dati personali per benchmark pubblici.
+- [ ] Valutare Cloudflare Free o Groq Free soltanto dopo verifica del piano, limiti, condizioni, configurazione sicura e consenso per eventuali contenuti da inviare. Nessuna API cloud generativa attiva.
+- [ ] Estendere il lavoro a capitoli con ripresa persistente per sezione, più durate della sintesi, lezioni, voci più naturali, podcast lunghi e coda che sopravvive alla chiusura del browser.
+- [ ] Integrare fonti bibliografiche multiple, riferimenti a pagine, recupero semantico, grafi, ripetizione dilazionata, evidenziazioni, statistiche annuali dettagliate e note vocali.
+- [ ] Suddividere il catalogo prima di importazioni massicce. Verificare ripristino di gruppi molto grandi, quote complessive e traffico. Nessuna cancellazione automatica di vecchie versioni.
+- [ ] Collaudo indipendente di sicurezza e accessibilità, prove prolungate e gestione distribuita dei tentativi di accesso.
