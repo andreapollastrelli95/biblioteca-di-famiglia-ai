@@ -1,5 +1,7 @@
 # Ripresa del progetto
 
+Il ramo sviluppo/catalogo-iniziale è integrato in main. L’applicazione distribuita corrisponde a 79837e0. Il commit di consegna aggiorna soltanto i documenti. Le copie di sicurezza precedenti e successive all’importazione sono cifrate e sono state rilette sul PC autorizzato.
+
 Per importare altre schede leggere [CATALOGO.md](CATALOGO.md). Conservare il campo facoltativo guide durante modifiche, migrazioni e ripristini. Dopo l’importazione evitare il ritorno a versioni che non lo riconoscono. Una simulazione con lo stesso manifest deve indicare zero nuove schede. Non usare dati di produzione nei test automatici.
 
 Per l’accesso ordinario usare **Codice di famiglia**. Per controllare le funzioni amministrative scegliere **Usa un codice personale**. Non provare l’accesso reale del destinatario. Il test browser crea codici effimeri ed esegue entrambe le modalità. Lo stato comune è distinto da entrambi i profili. Conservare il supporto all’attributo family e agli autori con indice 2 nei rilasci successivi.

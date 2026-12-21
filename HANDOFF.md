@@ -2,11 +2,13 @@
 
 ## Collezioni e schede di lettura
 
+Versione applicativa [79837e0](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/79837e04190d89eb05c8ddb434c946321347e9e9) pubblicata sul [dominio del biglietto](https://biblioteca-di-famiglia-ai.vercel.app). [Deployment Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/BwS8oFvytt9CiLUk4L7fbt2K3U3i) Ready. [Controlli del codice distribuito](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50903525188). Ramo di riferimento main. Il rapporto dettagliato e gli allegati sono privati.
+
 Importazione completata dopo il backup. Verificata la sincronizzazione nella sessione comune già aperta e la ripetizione del manifest con zero nuove scritture. Le risposte compresse possono presentare un ETag debole. Prima di scrivere il server richiede il tag forte ai metadati di Blob, verifica la corrispondenza e conserva la precondizione ifMatch.
 
 Nuova guida facoltativa conservata in ogni edizione e nello storico. Lo script privato usa lo stesso schema e lo stesso archivio dell’app. Prima della scrittura crea una copia cifrata e verificata e carica gli allegati per impronta. La sostituzione del catalogo controlla la revisione con ETag. Le singole schede, le immagini e le etichette personali delle collezioni restano fuori da Git. Vedere [istruzioni di importazione](CATALOGO.md).
 
-## Accesso di famiglia
+## Accesso di famiglia · versione precedente
 
 Versione applicativa [394ff20](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/394ff20b0b0da98b5bfb97efa4d0ddccbda9df70) sul [dominio del biglietto](https://biblioteca-di-famiglia-ai.vercel.app). [Deployment Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/AmkRGsagZTQUqBHw5wcUGFAoqUFo) Ready. Verificato il modulo online con il codice comune su due dimensioni di schermo e con il codice dell’amministratore. Nessun accesso al destinatario. Consultare [controlli del codice distribuito](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50895736560).
 

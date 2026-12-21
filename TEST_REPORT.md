@@ -2,6 +2,8 @@
 
 ## Catalogo e guide
 
+Sul dominio di produzione tre sessioni indipendenti in Chromium, desktop e simulazioni iPhone 13 e Pixel 7, hanno ricevuto la stessa revisione. Controllati i metadati di ogni scheda importata, le impronte delle copertine, la decodifica delle immagini, i conteggi delle collezioni e dei filtri, le ricerche per ISBN e autore, l’apertura di una guida e la navigazione a un titolo correlato. La richiesta anonima di una copertina reale riceve 401. Verificato il backup cifrato finale compresi gli allegati. Nessun accesso al destinatario. [Prova WebKit con dati sintetici](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50902432237). Telefoni fisici non verificati.
+
 19 test superati, inclusi ISBN equivalenti, chiave titolo e autore, filtri, idempotenza, date, fonti HTTPS, collegamenti e conservazione dei profili. Lint, TypeScript, build, Chromium e ripristino ZIP superati in locale. Prova di importazione isolata ripetuta senza una seconda scrittura. Il test di interfaccia usa dati sintetici per aprire una collezione, filtrare per categoria secondaria e controllare le cinque domande a 390 × 844.
 
 Il primo salvataggio in produzione ha rilevato un conflitto fra ETag debole in lettura e tag forte richiesto in scrittura. Il catalogo è rimasto intatto. La correzione verifica il valore forte sui metadati e usa la precondizione di Blob. Test di regressione per tag cambiato, debole e assente. Confermati backup cifrato, riuso degli allegati, rilettura identica, profili invariati e aggiornamento della sessione comune senza ricarica.
