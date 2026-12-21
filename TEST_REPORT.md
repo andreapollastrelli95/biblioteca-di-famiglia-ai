@@ -1,5 +1,11 @@
 # Collaudo del 21 dicembre 2026
 
+## Codice di famiglia, versione 394ff20
+
+15 test automatici, build, tipi, lint e prove Chromium con archivio sintetico superati. Il codice di famiglia apre l’area comune. Gli appunti individuali e la dedica non vengono restituiti alla sessione comune. Le note comuni persistono e non sostituiscono quelle individuali. Il profilo comune non può aprire lo stato amministrativo o confermare la prima apertura. Il controllo di rotazione eseguito con dati sintetici invalida la sessione comune lasciando valida quella personale.
+
+Sul dominio pubblico verificati due ingressi comuni separati a 412 e 1366 px e un ingresso amministrativo a 390 px con Chromium. Uscita e successivo rifiuto delle richieste anonime confermati. Nessuna modifica al catalogo e nessun accesso al destinatario. Controllati i corpi delle richieste di accesso, la pagina HTML e i sette script iniziali pubblicati senza rilevare il codice comune o il verificatore. [Workflow di verifica](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50895736560).
+
 ## Verifiche sulla versione 28e4358
 
 [Controlli GitHub](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50890757464) superati. [Versione Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/DMAUPKrNDfw6Ly55aCDnbpguBSPz) pronta e promossa sul [dominio del QR](https://biblioteca-di-famiglia-ai.vercel.app). La cartella di rilascio comprendeva 37 file del commit. Credenziali e contenuti privati esclusi.

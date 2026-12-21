@@ -2,11 +2,13 @@
 
 ## Accesso di famiglia
 
+Versione applicativa [394ff20](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/394ff20b0b0da98b5bfb97efa4d0ddccbda9df70) sul [dominio del biglietto](https://biblioteca-di-famiglia-ai.vercel.app). [Deployment Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/AmkRGsagZTQUqBHw5wcUGFAoqUFo) Ready. Verificato il modulo online con il codice comune su due dimensioni di schermo e con il codice dell’amministratore. Nessun accesso al destinatario. Consultare [controlli del codice distribuito](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50895736560).
+
 Il nuovo accesso predefinito apre lo scaffale e il diario con un codice comune. I due profili restano disponibili con **Usa un codice personale**. Solo il secondo profilo personale può confermare la prima apertura. Non aprirlo per le prove. La variabile sensibile FAMILY_SHARED_ACCESS è separata da FAMILY_CONFIG, che conserva i due profili e la firma originale. Non copiare le variabili in Git. Consultare SECURITY e GUIDA_ADMIN.
 
 ## Versione precedente
 
-La versione [28e4358](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/28e4358cd3d669c204a0261d82387d8ab86a0bd5) è sul [dominio del biglietto](https://biblioteca-di-famiglia-ai.vercel.app). [Deployment Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/DMAUPKrNDfw6Ly55aCDnbpguBSPz) Ready dopo la promozione. [Controlli del codice distribuito](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50890757464) superati. Ramo di riferimento main. GitHub non distribuisce automaticamente. Pubblicare solo l’albero di rilascio descritto in SETUP.
+La versione [28e4358](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/28e4358cd3d669c204a0261d82387d8ab86a0bd5) precede l’accesso comune. [Controlli del codice precedente](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50890757464) superati. Ramo di riferimento main. GitHub non distribuisce automaticamente. Pubblicare solo l’albero di rilascio descritto in SETUP.
 
 La nuova versione introduce il registro privato delle sessioni, la conferma separata del regalo, la sincronizzazione al ritorno e il salvataggio AI a ogni fase. I cookie precedenti richiedono un nuovo accesso. Configurazione di produzione e codici invariati. In produzione sono state usate solo sessioni amministrative. La revisione del catalogo è rimasta invariata. Il regalo è stato aperto esclusivamente con dati sintetici fuori produzione.
 

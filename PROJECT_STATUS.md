@@ -1,6 +1,6 @@
 # La Biblioteca di Famiglia AI · 21 dicembre 2026
 
-[Produzione](https://biblioteca-di-famiglia-ai.vercel.app) attiva. Versione applicativa [28e4358](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/28e4358cd3d669c204a0261d82387d8ab86a0bd5). Accessi, revoca delle sessioni e Blob privati verificati. Il server è indipendente dalla postazione di sviluppo. Nessun servizio a pagamento attivato. Supabase esistente invariato. Gemini disattivato. La generazione usa il dispositivo del lettore.
+[Produzione](https://biblioteca-di-famiglia-ai.vercel.app) attiva. Versione applicativa [394ff20](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/commit/394ff20b0b0da98b5bfb97efa4d0ddccbda9df70). Accesso condiviso per la famiglia e due accessi personali separati. Revoca delle sessioni e Blob privati verificati. Il server è indipendente dalla postazione di sviluppo. Nessun servizio a pagamento attivato. Supabase esistente invariato. Gemini disattivato. La generazione usa il dispositivo del lettore.
 
 **Copertura indicativa del 74%** rispetto alla specifica completa. Il 55% precedeva l’attivazione privata e il motore generativo. Manteniamo la stima prudenziale della consegna precedente. Le nuove verifiche consolidano funzioni già conteggiate. I pesi sono soggettivi e non misurano il tempo residuo.
 
