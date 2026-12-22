@@ -10,7 +10,8 @@ import {
   familyAccess,
 } from "@/lib/access";
 import { begin, current, revoke } from "@/lib/sessions";
-import { load, read, save, Conflict, local } from "@/lib/storage";
+import { load, read, save, Conflict, local, capacity } from "@/lib/storage";
+import { editEntry, entry } from "@/lib/library-admin";
 import { project } from "@/lib/schema";
 export const runtime = "nodejs";
 export const maxDuration = 240;
@@ -117,6 +118,12 @@ async function handle(req: NextRequest) {
   if (post && limited("write" + user, 75))
     return fail("Attendi un minuto e riprova.", 429);
 
+  if (act === "storage-status" && !post) {
+    if (user !== 0) return fail("Solo amministratore.", 403);
+    return json(await capacity());
+  }
+  if (act === "entry" && (user !== 0 || !post))
+    return fail("Solo amministratore.", 403);
   if (act === "gemini") {
     if (user !== 0) return fail("Solo amministratore.", 403);
     if (post && limited("keys", 6)) return fail("Attendi un minuto.", 429);
@@ -153,10 +160,23 @@ async function handle(req: NextRequest) {
   if (!(
     (act === "library" && !post) ||
     (act === "opened" && post && user === 1) ||
+    (act === "entry" && post && user === 0) ||
     (act === "audio" && post)
   ))
     return fail("Risorsa non disponibile.", 404);
   const { db, etag } = await load();
+  if (act === "entry") {
+    const result = editEntry(db, entry.parse(await req.json()));
+    if (result === "revision")
+      return fail("La biblioteca è cambiata. Ricarica prima di salvare.", 409);
+    if (result === "duplicate") return fail("Il libro è già presente.", 409);
+    if (result === "edition")
+      return fail("Crea una scheda separata per un’altra edizione.", 409);
+    if (result === "missing") return fail("Scheda assente.", 404);
+    if (result === "full") return fail("Catalogo pieno.", 413);
+    if (result === "title") return fail("Controlla il titolo.", 400);
+    if (result === "written") await save(db, etag);
+  }
   if (act === "audio") {
     const { id, voice } = z
       .object({

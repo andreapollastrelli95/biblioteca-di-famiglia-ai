@@ -692,3 +692,12 @@ button.primary:not(:disabled):hover,
 .reader section[id] {
   scroll-margin-block-start: 5rem;
 }
+.reader .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+.reader .fields input {
+  width: 100%;
+}

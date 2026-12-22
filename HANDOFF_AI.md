@@ -1,5 +1,13 @@
 # Punto di ripresa · 22 dicembre 2026
 
+## Migrazione storage · candidato D1
+
+Ramo sviluppo/storage-d1 derivato da sviluppo/cultura. Consultare [MIGRAZIONE_STORAGE](MIGRAZIONE_STORAGE.md). L’account Cloudflare mostra quattro database D1. R2 non è attivo. Nessuna risorsa remota creata. Implementato adattatore D1 con cifratura, batch atomici, checksum in migrazione, avviso di spazio e lettura delle copertine con cache per impronta. Conservati formato di archivio, protezione delle sessioni e chiavi vocali. Inserimento e modifica bibliografica sono riservati all’amministratore.
+
+Il backup DPAPI r15 è stato riletto e trasferito in SQLite isolato, con cinque integrazioni. Rubrica libraria confermata a 87 record e 86 copertine, analisi e copioni. Export BFA cifrato verificato. Il Blob pubblico continua a rifiutare la lettura del catalogo. Il contenuto remoto è di 187.045 byte e il backup ricostruito di 187.034. I checksum dei nomi delle 86 copertine coincidono. La revisione più recente non è verificabile. Nessun ripristino di produzione effettuato.
+
+Fase corrente. Test SQLite con le istruzioni D1, build, ripetizione del collaudo precedente e test browser mirato. Il rollout definitivo richiede conferma del fornitore Free, risorsa dedicata, origine leggibile e approvazione per spostare il dominio. Non consumare il primo accesso reale del destinatario.
+
 ## Consegna più recente
 
 - Codice applicativo fc492e9 sul ramo [sviluppo/cultura](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/tree/sviluppo/cultura). Candidato [Ready su Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/Di7dnhnNcryf84jgDrBtoUvN84RL), pubblicato senza spostare il dominio di famiglia. Risposte del candidato 200 per home e manifest, 401 per catalogo e impostazioni audio senza accesso.

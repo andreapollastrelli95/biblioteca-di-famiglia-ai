@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { digest } from "../src/lib/access";
 import { unpack } from "../src/lib/codec";
 import { archive, type Archive } from "../src/lib/schema";
-import { local, read } from "../src/lib/storage";
+import { backend, local, read } from "../src/lib/storage";
 
 export async function snapshot() {
   if (local) {
@@ -17,7 +17,7 @@ export async function snapshot() {
       !p.projectId ||
       p.projectId !== process.env.VERCEL_PROJECT_ID ||
       p.orgId !== process.env.VERCEL_ORG_ID ||
-      !process.env.BLOB_READ_WRITE_TOKEN
+      (backend === "blob" && !process.env.BLOB_READ_WRITE_TOKEN)
     )
       throw Error("scope");
   }
@@ -29,7 +29,7 @@ export async function snapshot() {
   return { ...item, db };
 }
 
-function protect(bytes: Buffer, undo = false) {
+export function protect(bytes: Buffer, undo = false) {
   const cmd = [
     "$ErrorActionPreference='Stop'",
     "Add-Type -AssemblyName System.Security",
@@ -79,6 +79,10 @@ export async function backup({ data, db }: { data: Buffer; db: Archive }) {
     if (!asset || digest(asset.data) !== name.split(".")[0])
       throw Error("allegato");
     await copy(name, asset.data);
+  }
+  for (const name of ["gemini-v1.bin", "voice-eleven-v1.bin"]) {
+    const config = await read(name);
+    if (config) await copy(name, config.data);
   }
   console.log(
     "Backup cifrato e riletto",

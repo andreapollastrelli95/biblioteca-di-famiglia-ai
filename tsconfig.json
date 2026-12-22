@@ -30,6 +30,8 @@
     "scripts/catalog-*.ts",
     "scripts/seed.ts",
     "scripts/lettura.ts",
+    "scripts/cultura.ts",
+    "scripts/storage-migrate.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

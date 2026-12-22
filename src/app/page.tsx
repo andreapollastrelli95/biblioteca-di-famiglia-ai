@@ -15,6 +15,7 @@ import { api, decode } from "@/lib/client";
 import type { Session } from "@/lib/schema";
 import Reader, { Cover, clearAudio } from "./Reader";
 import { Intake, Keys, normalize } from "./Intake";
+import { Capacity, LibraryAdmin } from "./LibraryAdmin";
 function Mark() {
   return (
     <svg
@@ -256,6 +257,9 @@ export default function App() {
 
   const books = s.books,
     book = books.find((b) => b.id === active);
+  const edited = active.startsWith("modifica/")
+    ? books.find((b) => b.id === active.slice(9))
+    : undefined;
   const found = books.filter(
     (b) =>
       (!category || b.category === category) &&
@@ -318,11 +322,38 @@ export default function App() {
         )}
         {error && <p role="alert">{error}</p>}
         {book ? (
-          <Reader key={book.id} b={book} />
+          <>
+            <Reader key={book.id} b={book} />
+            {s.user === 0 && (
+              <button onClick={() => open("modifica/" + book.id)}>
+                Modifica dati bibliografici
+              </button>
+            )}
+          </>
         ) : active === "keys" && s.user === 0 ? (
-          <Keys />
+          <>
+            <Capacity />
+            <Keys />
+          </>
+        ) : (active === "nuova-scheda" || edited) && s.user === 0 ? (
+          <LibraryAdmin
+            key={active}
+            book={edited}
+            rev={s.rev}
+            saved={(view) => {
+              ready(view);
+              open(edited?.id || "");
+            }}
+          />
         ) : active === "add" ? (
-          <Intake books={books} open={open} />
+          <>
+            <Intake books={books} open={open} />
+            {s.user === 0 && (
+              <button onClick={() => open("nuova-scheda")}>
+                Inserisci scheda manuale
+              </button>
+            )}
+          </>
         ) : (
           <>
             <div className="find">
