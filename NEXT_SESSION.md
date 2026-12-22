@@ -1,3 +1,14 @@
+## 22 dicembre 2026 · punto di ripresa corrente
+
+In Cursor su un altro computer usare un clone pulito del ramo main, Node 24, npm ci e dati sintetici per i test. Seguire AGENTS.md. Il sito è già operativo. Evitare di eseguire il setup sull’archivio di produzione. Il materiale locale escluso e i backup DPAPI rimangono sulla postazione originale. Per la consultazione da un altro dispositivo basta il sito.
+
+1. Controllare il commit remoto e il rapporto finale nella prima sezione di TEST_REPORT.md. Ultimo codice distribuito 14f05dc. Revisione privata 15. La simulazione salta tutte le 50 aggiunte e non modifica nulla.
+2. Non ripetere i lotti. L’unico record in sospeso ha titolo illeggibile e metadati insufficienti. Occorre un’identificazione certa prima di qualunque modifica. Nessun recupero automatico o cancellazione.
+3. Per eventuali integrazioni editoriali verificare le fonti e il livello di accesso delle singole schede. Lo script attuale protegge le elaborazioni già presenti. Per correzioni preparare una modifica mirata con backup, confronto e rilettura.
+4. Restano da verificare Safari su un iPhone fisico e la riproduzione a schermo bloccato. Non consumare il primo accesso del destinatario e non generare tracce in massa. Le regole di Gemini impediscono l’inserimento automatico nel contesto attuale.
+
+Le sezioni seguenti sono storiche.
+
 ## Lettura · revisione 13 confermata
 
 Completate e rilette 71 schede, comprese le prime 35 nuove edizioni. Restano i numeri 36–50 e un record storico non identificabile. Verificare sempre la revisione attuale e riprendere da LETTURA.md. I copioni sono testo. Il lotto non crea audio né modifica i profili. Codice in produzione 14f05dc.

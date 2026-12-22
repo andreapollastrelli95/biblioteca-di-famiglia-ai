@@ -1,3 +1,9 @@
+## 22 dicembre 2026 · produzione e catalogo verificati
+
+Partenza pulita dal lavoro Cursor 32e1eee. Il rilascio applicativo 14f05dc è in produzione sull’[indirizzo stabile](https://biblioteca-di-famiglia-ai.vercel.app). I commit successivi di documentazione non richiedono un’altra build Vercel. Il catalogo è nel Blob privato, separato dal codice. La revisione 15 ha 87 record e 86 elaborazioni con 86 copertine. Le 50 edizioni richieste sono già presenti. Un record storico privo di identificativi è rimasto invariato. Il confronto con la revisione 4 conferma i dati preesistenti, i profili e il diario. Il primo accesso è preservato.
+
+Leggere [LETTURA](LETTURA.md), [guida amministrativa](GUIDA_ADMIN.md) e [prove](TEST_REPORT.md). Le note successive nella pagina documentano il passato. I vecchi flussi di studio, radio, annotazioni e audio permanente sono dismessi. Non ripubblicare configurazioni o materiali privati. Il riconoscimento locale apre schede note. Il conferimento di documenti a Gemini per questa applicazione resta bloccato.
+
 ## Lettura · revisione 13 confermata
 
 Completate e rilette 71 schede, comprese le prime 35 nuove edizioni. Restano i numeri 36–50 e un record storico non identificabile. Verificare sempre la revisione attuale e riprendere da LETTURA.md. I copioni sono testo. Il lotto non crea audio né modifica i profili. Codice in produzione 14f05dc.

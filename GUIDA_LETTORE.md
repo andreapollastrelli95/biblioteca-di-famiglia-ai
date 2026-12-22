@@ -1,30 +1,12 @@
 # Sfoglia la biblioteca
 
-Dopo l’accesso tocca una collezione nella Home o in **Biblioteca**. Per tornare allo scaffale completo tocca di nuovo la collezione selezionata. Puoi scegliere un tema nel filtro o cercare per titolo, autore, parola chiave e ISBN. **Mostra altri** apre i risultati successivi.
+1. Entra con il codice autorizzato. Su un dispositivo condiviso esci al termine della lettura.
+2. Cerca per titolo, autore o ISBN, oppure scegli una categoria. Apri la copertina.
+3. Leggi direttamente **Sintesi + guida**. Per orientarti rapidamente scegli **Flash**. Per concentrarti sulle idee scegli **Sintesi**. Per provare un esercizio scegli **Guida**. **Completa** aggiunge il commento critico. In fondo trovi il grado di accesso al testo e i collegamenti alle fonti. Le fonti esterne possono anticipare la trama.
+4. Per ascoltare, premi **Genera MP3** e avvia il lettore quando appare. Puoi spostarti nel brano, riascoltarlo e cambiare velocità. La durata di due minuti è indicativa. Ricaricando la pagina o uscendo perderai la copia temporanea.
 
-Tocca una copertina per leggere la scheda. Nelle edizioni con guida trovi i dati dell’editore, i collegamenti alle fonti e, sotto **Prima di leggere**, la presentazione preparata con l’AI. Puoi aprire le domande, seguire un collegamento a una lettura affine o creare l’MP3 della presentazione. Il collegamento alla libreria apre un sito esterno. Non effettua acquisti.
+## Riconoscere un libro
 
-## Aggiungi un libro
+Con **Aggiungi libro** scegli una o più immagini, usa la fotocamera, allega un PDF oppure scrivi titolo, autore, ISBN, testo o link. Puoi controllare i file e rimuoverli prima di elaborare. Per un PDF di sole immagini usa al massimo otto pagine per volta. Per le copertine evita riflessi e includi il nome dell’autore.
 
-1. Inquadra il QR del biglietto o apri [la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app). Per l’area comune inserisci il **Codice di famiglia** rispettando maiuscole e minuscole. Per aprire il tuo regalo scegli **Usa un codice personale** e inserisci il tuo codice individuale, anche senza trattini. Per rileggere la dedica tocca la tua iniziale e scegli **Rivivi la dedica**.
-2. Premi **Aggiungi** e poi **Fotografa**. Metti la copertina per prima. Aggiungi il retro, facendo entrare nella foto il codice a barre. Un indice o qualche pagina aiutano a capire di cosa parla il libro.
-3. Lascia selezionata la ricerca su Open Library per cercare titolo e autore. Il catalogo riceverà il titolo o l’ISBN. Puoi togliere la spunta per i materiali privati.
-4. Per creare una sintesi, scegli **Genera anche la scheda AI sul dispositivo**. La prima volta usa il Wi-Fi. Il modello pesa circa 440 MB e la preparazione può richiedere diversi minuti. Se vuoi ascoltare il risultato, lascia selezionato **Salva anche gli MP3**.
-5. Premi **Elabora libro** e lascia la pagina aperta. Se vedi più risultati, scegli quello giusto, correggi eventuali lettere lette male e tocca **Salva in biblioteca**. Un ISBN riconosciuto senza dubbi può portarti direttamente alla scheda.
-6. Se hai solo la copertina e manca una descrizione pubblica, apri la scheda e usa **Aggiungi materiali**. Puoi anche scegliere **Genera la scheda AI** in un secondo momento. In caso di interruzione, cerca **Riprendi lo studio**.
-
-## Ascolto
-
-Apri **Audioteca** e premi il triangolo sulla copertina. Puoi andare indietro di 15 secondi, avanzare di 30 e regolare la velocità. Metti in pausa prima di chiudere per salvare il punto. Il download conserva l’MP3 anche dopo l’uscita. Il pulsante **Due voci** apre il ripasso quando è disponibile. Senza AI ascolterai i dati o gli estratti disponibili.
-
-## Domande e studio
-
-Apri **Il Bibliotecario**, scegli uno o più libri, scrivi una domanda e premi **Chiedi al Bibliotecario**. Prova con “Quale idea posso mettere in pratica oggi?”. Apri **Brani consultati** per verificare la risposta. L’AI può equivocare un passaggio. Per cercare una parola nell’originale usa **Cerca**. Per confrontare due testi scegli **Esplora** e **Duello tra autori**.
-
-Le conversazioni AI si cancellano uscendo dalla schermata. Nell’area di famiglia gli appunti, le ricerche e i progressi sono condivisi. Se vuoi mantenerli privati scegli **Cambia accesso**, poi **Usa un codice personale**. Titoli, copertine, testi, sintesi, audio e diario sono comuni. Per fare un regalo apri un libro, scegli **Condividi nel diario di famiglia** e seleziona **Presenta come un regalo**.
-
-## Comodità
-
-Sulla Home, in Biblioteca o in Audioteca, tocca **Sincronizza** per vedere le modifiche salvate su un altro dispositivo. L’app controlla anche quando ritorni alla finestra o torna la rete. Chiudi il lettore audio prima di sincronizzare. Se stai scrivendo un appunto, salvalo prima di cambiare dispositivo.
-
-Tocca la tua iniziale per cambiare il colore della pagina o scegliere **Modalità semplice** con testo più grande. Su iPhone, in Safari, usa Condividi e **Aggiungi alla schermata Home**. Su un dispositivo condiviso scegli sempre **Esci**. Per accedere all’archivio serve internet.
+Il sistema confronta i risultati con lo scaffale. Un titolo già riconosciuto si apre senza generare duplicati. I link sono confrontati come testo. Non viene visitato il sito indicato. Se la ricerca è ambigua, prova il solo ISBN. In assenza di una corrispondenza, i materiali restano nel modulo finché lo tieni aperto. Conserva gli originali sul tuo dispositivo. L’aggiunta automatica di titoli nuovi tramite Gemini gratuito è bloccata. Le schede nuove vengono pubblicate tramite il [processo editoriale](LETTURA.md).

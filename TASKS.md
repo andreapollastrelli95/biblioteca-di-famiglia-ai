@@ -1,3 +1,15 @@
+## 22 dicembre 2026 · attività correnti
+
+- [x] Recupero del progetto, backup iniziale, verifica delle edizioni, 50 aggiunte e rilettura dopo ogni lotto.
+- [x] Analisi, cinque viste e copioni per le 86 opere identificate. Fonti e limiti di accesso visibili.
+- [x] Scaffale semplificato, OCR e PDF locali, accessi protetti, audio temporaneo e prove su due larghezze.
+- [x] Confronto finale con archivio iniziale, controllo profili e simulazione idempotente.
+- [ ] Identificare il record storico illeggibile solo in presenza di elementi verificabili.
+- [ ] Verificare su hardware iPhone il comportamento del player con schermo bloccato.
+- [ ] Riconsiderare l’inserimento e la ripresa automatica solo con condizioni d’uso compatibili, a costo zero e senza invio implicito di documenti a terzi.
+
+Le liste successive sono storiche e superate dalla specifica di lettura.
+
 ## Lettura · verifica della revisione 11
 
 Produzione aggiornata al codice 14f05dc. Prove riuscite su Chromium, WebKit con profilo iPhone simulato e sito pubblico. Nessun test con telefono fisico. Risposta di lettura compressa verificata su due ampiezze. Una prova MP3 su richiesta di 119,80 secondi in produzione. Nessuna traccia permanente.

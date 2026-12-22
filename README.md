@@ -1,17 +1,12 @@
 # La Biblioteca di Famiglia AI
-*Il sapere di oggi, da condividere domani.*
 
-Dalla Home puoi aprire una collezione, filtrare lo scaffale per argomento e trovare una lettura per titolo, ISBN o parole chiave. Le guide già preparate si consultano senza scaricare il modello AI. [Come funziona il catalogo privato](CATALOGO.md).
+[Apri la biblioteca](https://biblioteca-di-famiglia-ai.vercel.app) · [Guida alla lettura](GUIDA_LETTORE.md) · [Ripresa e gestione](LETTURA.md) · [Test](TEST_REPORT.md)
 
-Una biblioteca per la famiglia, con un accesso comune e due profili personali. Fotografa una copertina, aggiungi il retro o un passaggio e conserva la scheda su uno scaffale comune. Nell’area di famiglia anche appunti e progressi sono condivisi. Scegli **Usa un codice personale** per mantenere separati appunti, ricerche e ascolti.
+La raccolta è privata. Dopo l’accesso puoi cercare un titolo, un autore o un ISBN e filtrare per categoria. Apri una copertina per leggere **Sintesi + guida**, con le fonti in fondo. Il menu cambia la lunghezza e lo scopo della lettura. I dati della scheda sono già disponibili dopo il caricamento del catalogo.
 
-[Applicazione](https://biblioteca-di-famiglia-ai.vercel.app) · [Guida per il lettore](GUIDA_LETTORE.md) · [Amministrazione](GUIDA_ADMIN.md) · [Stato](PROJECT_STATUS.md) · [Prove](TEST_REPORT.md)
+L’audio è facoltativo. Il server crea un MP3 temporaneo in italiano su richiesta, partendo dal copione già salvato. Il file rimane in memoria per il riascolto nella pagina. Il catalogo condiviso contiene i testi e le copertine.
 
-L’accesso HTTPS è attivo. Fotografie e codici a barre sono letti sul dispositivo. Open Library può fornire metadati e descrizione. Scegli la scheda AI per creare una sintesi, una mappa, approfondimenti, ripasso e dialogo usando Qwen3 nel browser. Il primo download richiede circa 440 MB. I risultati vanno verificati. All’archivio privato e agli audio si accede anche da un secondo dispositivo con il proprio codice.
-
-[Motore di studio](AI_ENGINE.md) · [Confronto fra fornitori](AI_PROVIDERS.md) · [Costi e capienza](COSTS_AND_LIMITS.md) · [Prossimo lavoro](NEXT_SESSION.md)
-
-In Home, Biblioteca e Audioteca puoi usare **Sincronizza** per controllare i cambiamenti salvati da un altro dispositivo. La generazione AI salva ogni parte completata. Per continuare una scheda interrotta seleziona **Riprendi lo studio** con lo stesso motore.
+**Aggiungi libro** verifica corrispondenze con i libri esistenti. Puoi usare la fotocamera, il testo, i PDF o l’ISBN. Il riconoscimento viene eseguito sul dispositivo. L’inserimento automatico di un’opera nuova con Gemini è disattivato per le [condizioni di utilizzo](https://ai.google.dev/gemini-api/terms). Per i lotti editoriali privati seguire [LETTURA](LETTURA.md).
 
 ## Avvio locale
 Su Node.js 24 con npm eseguire i seguenti comandi nella copia di lavoro. Prima del setup si può inserire una dedica in private/dedica.txt. Usare nomi scelti in locale.

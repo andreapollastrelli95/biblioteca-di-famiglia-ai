@@ -1,3 +1,11 @@
+## Stato verificato il 22 dicembre 2026
+
+Il sito in produzione mostra lo scaffale privato e le schede già elaborate. I 37 record di partenza e le 50 nuove edizioni formano 87 record. Nessun duplicato fra le aggiunte. Sono disponibili 86 analisi in cinque viste, 86 copertine e 86 copioni italiani. Un record senza identificazione attendibile è conservato. Per 51 opere sono dichiarate informazioni limitate, per 21 estratti o anteprime, per 14 fonti secondarie approfondite. Nessuna dichiarazione di lettura integrale.
+
+Verificati accessi privati, esclusione dei dati privati dalla risposta, riconoscimento di libri presenti e MP3 temporaneo sul server. L’OCR resta sul dispositivo. Nessun modello Gemini attivo. Mancano inserimento generativo di opere nuove, ripresa dei file dopo chiusura del modulo e prove fisiche su iOS. Nessun costo attivato. [Dettagli operativi](LETTURA.md).
+
+Le descrizioni più vecchie riguardano versioni precedenti.
+
 ## Lettura · verifica della revisione 11
 
 Produzione aggiornata al codice 14f05dc. Prove riuscite su Chromium, WebKit con profilo iPhone simulato e sito pubblico. Nessun test con telefono fisico. Risposta di lettura compressa verificata su due ampiezze. Una prova MP3 su richiesta di 119,80 secondi in produzione. Nessuna traccia permanente.
