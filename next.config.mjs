@@ -1,6 +1,9 @@
 const config = {
   poweredByHeader: false,
-  serverExternalPackages: ["mespeak"],
+  serverExternalPackages: ["mespeak", "espeak-phonemizer", "onnxruntime-node"],
+  outputFileTracingIncludes: {
+    "/api/*": ["./node_modules/espeak-phonemizer/dist/data/**/*", "./node_modules/espeak-phonemizer/dist/wasm/**/*"],
+  },
   devIndicators: false,
   async headers() {
     return [

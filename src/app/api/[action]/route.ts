@@ -13,7 +13,7 @@ import { begin, current, revoke } from "@/lib/sessions";
 import { load, read, save, Conflict, local } from "@/lib/storage";
 import { project } from "@/lib/schema";
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 240;
 const cookie = process.env.VERCEL ? "__Host-lettura" : "lettura";
 const json = (data: unknown, status = 200) =>
   NextResponse.json(data, {
@@ -122,6 +122,21 @@ async function handle(req: NextRequest) {
     if (post && limited("keys", 6)) return fail("Attendi un minuto.", 429);
     return json(await manage(post ? await req.json() : { op: "status" }));
   }
+  if (act === "voice-settings") {
+    if (user !== 0) return fail("Solo amministratore.", 403);
+    if (post && limited("voice-settings", 6))
+      return fail("Attendi un minuto.", 429);
+    const { voiceSettings } = await import("@/lib/voice-key");
+    const input = post ? await req.json() : { op: "status" };
+    try {
+      return json(await voiceSettings(input));
+    } catch {
+      return fail(
+        "Operazione non riuscita. Verifica la chiave e il piano Free.",
+        422,
+      );
+    }
+  }
   if (act === "file" && !post) {
     const name = req.nextUrl.searchParams.get("id") || "";
     if (!/^[a-f0-9]{64}\.jpg$/.test(name)) return fail("File non valido.");
@@ -143,16 +158,38 @@ async function handle(req: NextRequest) {
     return fail("Risorsa non disponibile.", 404);
   const { db, etag } = await load();
   if (act === "audio") {
-    const { id } = z
-      .object({ id: z.uuid() })
+    const { id, voice } = z
+      .object({
+        id: z.union([z.uuid(), z.literal("prova")]),
+        voice: z.enum(["nicola", "mespeak", "eleven"]).default("nicola"),
+      })
       .strict()
       .parse(await req.json());
-    const script = db.books.find((b) => b.id === id)?.essay?.script;
+    const script =
+      id === "prova" && user === 0
+        ? "La biblioteca è un luogo per leggere, ascoltare e scoprire nuove idee."
+        : db.books.find((b) => b.id === id)?.essay?.script;
     if (!script) return fail("Copione ancora da pubblicare.", 404);
     if (limited("voice" + user, 5))
       return fail("Attendi un minuto prima di generare un altro audio.", 429);
-    const { mp3 } = await import("@/lib/voice");
-    const data = mp3(script);
+    let data: Buffer;
+    try {
+      if (voice === "mespeak") {
+        const { mp3 } = await import("@/lib/voice");
+        data = mp3(script);
+      } else if (voice === "eleven") {
+        const { externalVoice } = await import("@/lib/voice-key");
+        data = await externalVoice(script);
+      } else {
+        const { nicola } = await import("@/lib/nicola");
+        data = await nicola(script);
+      }
+    } catch {
+      return fail(
+        "Voce non disponibile. Riprova o scegli una voce alternativa.",
+        503,
+      );
+    }
     return new Response(new Uint8Array(data), {
       headers: {
         "Content-Type": "audio/mpeg",
@@ -188,6 +225,7 @@ async function handle(req: NextRequest) {
         category,
         cover,
         essay,
+        extension,
         guide,
         summary,
       }) => ({
@@ -204,6 +242,7 @@ async function handle(req: NextRequest) {
         category,
         cover,
         essay,
+        extension,
         guide:
           essay || !guide
             ? undefined

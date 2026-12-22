@@ -74,6 +74,19 @@ const book = {
   updated: stamp,
   by: 0,
   essay,
+  extension: {
+    checked: "2026-12-22",
+    worldview: "Valutazione sintetica di prova.",
+    context: "Contesto editoriale sintetico.",
+    questions: concepts.slice(0, 5),
+    comparisons: "Confronto fra fonti di prova.",
+    relevance: "Verifica dell’attualità.",
+    surprises: concepts.slice(5),
+    disciplines: concepts.slice(0, 2),
+    sources: [
+      { name: "Fonte supplementare", url: "https://example.org/supplemento" },
+    ],
+  },
   cover,
 };
 const folder = "tmp/" + id + "/";
@@ -175,10 +188,18 @@ try {
     await p.locator(".volume").click();
     await wait("Fonti consultate");
     await overflow();
-    assert.equal(await p.locator("article section").count(), 9);
+    assert.equal(await p.locator("article section").count(), 16);
+    await p
+      .getByRole("navigation", { name: "Indice della scheda" })
+      .getByRole("link", { name: "Il pensiero profondo dell’autore" })
+      .click();
+    assert.equal(
+      await p.locator("article section:target h2").textContent(),
+      "Il pensiero profondo dell’autore",
+    );
     assert.equal(
       await p.locator("article ol li").count(),
-      13 + essay.actions.length,
+      25 + essay.actions.length,
     );
     assert.equal(
       await p.locator("article select.switch").inputValue(),
@@ -190,16 +211,25 @@ try {
       "Sintesi",
       "Completa",
       "Sintesi + guida",
-    ])
+    ]) {
       await p.locator(".switch").selectOption(mode);
+      assert.equal(
+        await p.locator(".essay-index").count(),
+        Number(mode === "Completa" || mode === "Sintesi + guida"),
+      );
+    }
     assert.equal(reading + audio, 0);
     if (process.env.QA_BOOK) {
       await p.setViewportSize({ width: 390, height: 844 });
       await overflow();
       await p.screenshot({ path: "tmp/reader.png" });
+      if (!process.env.QA_NICOLA)
+        await p.getByLabel("Voce della sintesi").selectOption("mespeak");
       const make = p.getByRole("button", { name: /Genera MP3/ });
       await make.dblclick();
-      await p.locator("audio").waitFor({ timeout: 60000 });
+      await p
+        .locator("audio")
+        .waitFor({ timeout: process.env.QA_NICOLA ? 245000 : 60000 });
       await p.waitForFunction(() =>
         Number.isFinite(document.querySelector("audio")?.duration),
       );
@@ -217,6 +247,8 @@ try {
       );
       await click("Biblioteca");
       await p.locator(".volume").click();
+      if (!process.env.QA_NICOLA)
+        await p.getByLabel("Voce della sintesi").selectOption("mespeak");
       await p.locator("audio").waitFor();
       assert.equal(audio, 1);
     }
@@ -229,11 +261,11 @@ try {
     await wait("Fonti consultate");
     if (engine === chromium) {
       await click("Impostazioni");
-      await p.getByText(/Chiave assente/).waitFor();
+      await p.getByText(/Chiave assente.*Uso familiare in Italia/).waitFor();
       const secret = randomBytes(30).toString("hex");
       await p.getByLabel("Inserisci API Key").fill(secret);
       await click("Salva");
-      await p.getByText(/Chiave presente/).waitFor();
+      await p.getByText(/Chiave presente.*salvata e cifrata/).waitFor();
       assert(!readFileSync(folder + "gemini-v1.bin").includes(secret));
       await click("Verifica connessione");
       await p.getByText(/Cifratura verificata/).waitFor();
@@ -245,6 +277,10 @@ try {
         0,
       );
       assert.equal((await p.request.get(base + "/api/gemini")).status(), 403);
+      assert.equal(
+        (await p.request.get(base + "/api/voice-settings")).status(),
+        403,
+      );
     }
     await click("Esci");
     await wait("Benvenuti");

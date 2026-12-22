@@ -43,6 +43,31 @@ export const essay = rawEssay.refine(
   "Limite di parole",
 );
 export type Essay = z.infer<typeof rawEssay>;
+export const extension = z
+  .object({
+    checked: z.iso.date(),
+    worldview: line,
+    context: line,
+    questions: z.array(line).length(5),
+    comparisons: line,
+    relevance: line,
+    surprises: z.array(line).length(5),
+    disciplines: z.array(line).min(2).max(5),
+    sources: rawEssay.shape.sources,
+  })
+  .strict();
+export type Extension = z.infer<typeof extension>;
+export function extraSections(e: Extension): [string, string[]][] {
+  return [
+    ["Il pensiero profondo dell’autore", [e.worldview]],
+    ["Il contesto storico, sociale e culturale", [e.context]],
+    ["Le cinque domande che il libro ti lascia", e.questions],
+    ["Cosa sostiene l’autore e cosa dicono gli altri", [e.comparisons]],
+    ["Quanto è attuale questo libro", [e.relevance]],
+    ["Cinque idee sorprendenti e controintuitive", e.surprises],
+    ["Collegamenti interdisciplinari", e.disciplines],
+  ];
+}
 export const modes = [
   "Sintesi + guida",
   "Flash",

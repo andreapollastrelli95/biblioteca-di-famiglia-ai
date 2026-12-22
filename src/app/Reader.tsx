@@ -1,5 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { modes, sections, lengthOf, type Mode } from "@/lib/essay";
+import {
+  modes,
+  sections,
+  lengthOf,
+  extraSections,
+  words,
+  type Mode,
+} from "@/lib/essay";
 import type { Book } from "@/lib/schema";
 import { file } from "@/lib/client";
 export function Cover({ b }: { b: Book }) {
@@ -18,19 +25,20 @@ export function clearAudio() {
   cache.clear();
   pending.clear();
 }
-function getTrack(id: string) {
-  const cached = cache.get(id);
+function getTrack(id: string, voice: string) {
+  const key = id + "/" + voice;
+  const cached = cache.get(key);
   if (cached) return Promise.resolve(cached);
-  const previous = pending.get(id);
+  const previous = pending.get(key);
   if (previous) return previous;
   const epoch = generation;
   const task = (async () => {
     const r = await fetch("/api/audio", {
       method: "POST",
       headers: { "X-Biblioteca": "1", "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
+      body: JSON.stringify({ id, voice }),
       cache: "no-store",
-      signal: AbortSignal.timeout(65000),
+      signal: AbortSignal.timeout(245000),
     });
     if (!r.ok) {
       if (r.status === 401) location.reload();
@@ -43,30 +51,70 @@ function getTrack(id: string) {
     if (epoch !== generation || bytes.type !== "audio/mpeg" || !bytes.size)
       throw Error("Audio interrotto.");
     const url = URL.createObjectURL(bytes);
-    cache.set(id, url);
+    if (cache.size >= 16) {
+      const oldest = cache.keys().next().value!;
+      URL.revokeObjectURL(cache.get(oldest)!);
+      cache.delete(oldest);
+    }
+    cache.set(key, url);
     return url;
-  })().finally(() => pending.delete(id));
-  pending.set(id, task);
+  })().finally(() => {
+    if (pending.get(key) === task) pending.delete(key);
+  });
+  pending.set(key, task);
   return task;
 }
-function AudioButton({ id }: { id: string }) {
-  const [url, set] = useState(() => cache.get(id)),
-    [busy, wait] = useState(() => pending.has(id)),
+export function AudioButton({
+  id,
+  title = "Biblioteca di Famiglia",
+}: {
+  id: string;
+  title?: string;
+}) {
+  const [voice, selectVoice] = useState("nicola");
+  const key = id + "/" + voice;
+  const [url, set] = useState(() => cache.get(key)),
+    [busy, wait] = useState(() => pending.has(key)),
     [error, fail] = useState("");
   const player = useRef<HTMLAudioElement>(null);
   useEffect(() => {
-    const work = pending.get(id);
+    let active = true;
+    const work = pending.get(key);
     if (work)
       work
-        .then(set)
-        .catch(() => fail("Generazione interrotta. Riprova."))
-        .finally(() => wait(false));
-  }, [id]);
+        .then((u) => {
+          if (active) set(u);
+        })
+        .catch(() => {
+          if (active) fail("Generazione interrotta. Riprova.");
+        })
+        .finally(() => {
+          if (active) wait(false);
+        });
+    return () => {
+      active = false;
+    };
+  }, [key]);
+  useEffect(() => {
+    if (
+      !url ||
+      !("mediaSession" in navigator) ||
+      typeof MediaMetadata === "undefined"
+    )
+      return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title,
+      artist: "Biblioteca di Famiglia AI",
+    });
+    return () => {
+      navigator.mediaSession.metadata = null;
+    };
+  }, [title, url]);
   async function play() {
     wait(true);
     fail("");
     try {
-      set(await getTrack(id));
+      set(await getTrack(id, voice));
     } catch (e) {
       fail(
         e instanceof TypeError || e instanceof DOMException
@@ -77,39 +125,68 @@ function AudioButton({ id }: { id: string }) {
       wait(false);
     }
   }
-  return url ? (
-    <div className="listen">
-      <audio
-        controls
-        ref={player}
-        src={url}
-        preload="metadata"
-        controlsList="nodownload"
-        aria-label="Sintesi in italiano"
-      />
-      <select
-        aria-label="Velocità di riproduzione"
-        onChange={(e) => {
-          if (player.current)
-            player.current.playbackRate = Number(e.target.value);
-        }}
-        defaultValue="1"
-      >
-        {[0.75, 1, 1.25, 1.5, 2].map((n) => (
-          <option key={n} value={n}>
-            {n}×
-          </option>
-        ))}
-      </select>
-    </div>
-  ) : (
+  return (
     <>
-      <button className="primary full" disabled={busy} onClick={play}>
-        {busy
-          ? "Generazione MP3 in corso…"
-          : "🎧 Genera MP3 – Ascolta il libro in 2 minuti"}
-      </button>
-      {error && <p role="alert">{error}</p>}
+      <label className="listen">
+        Voce
+        <select
+          aria-label="Voce della sintesi"
+          value={voice}
+          disabled={busy}
+          onChange={(e) => {
+            selectVoice(e.target.value);
+            set(cache.get(id + "/" + e.target.value));
+            fail("");
+          }}
+        >
+          <option value="nicola">Nicola · Kokoro</option>
+          <option value="mespeak">meSpeak · voce di riserva</option>
+          <option value="eleven">ElevenLabs · voce alternativa</option>
+        </select>
+      </label>
+      {voice === "eleven" && (
+        <p className="notice">
+          La generazione invia il copione a ElevenLabs. Usala solo con testi
+          autorizzati. Audio di elevenlabs.io.
+        </p>
+      )}
+      {url ? (
+        <div className="listen">
+          <audio
+            controls
+            ref={player}
+            src={url}
+            preload="metadata"
+            controlsList="nodownload"
+            aria-label="Sintesi in italiano"
+          />
+          <select
+            aria-label="Velocità di riproduzione"
+            onChange={(e) => {
+              if (player.current)
+                player.current.playbackRate = Number(e.target.value);
+            }}
+            defaultValue="1"
+          >
+            {[0.75, 1, 1.25, 1.5, 2].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <>
+          <button className="primary full" disabled={busy} onClick={play}>
+            {busy
+              ? "Generazione MP3 in corso…"
+              : id === "prova"
+                ? "Prova la voce"
+                : "🎧 Genera MP3 – Ascolta il libro in 2 minuti"}
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </>
+      )}
     </>
   );
 }
@@ -117,6 +194,12 @@ export default function Reader({ b }: { b: Book }) {
   const [mode, choose] = useState<Mode>(modes[0]),
     e = b.essay;
   const guide = b.guide;
+  const extras =
+    b.extension && (mode === "Completa" || mode === "Sintesi + guida")
+      ? extraSections(b.extension)
+      : [];
+  const base = e ? sections(e, mode) : [];
+  const headings = [...base, ...extras];
   return (
     <article className="reader">
       <header>
@@ -136,14 +219,18 @@ export default function Reader({ b }: { b: Book }) {
             <small>
               Opera originale · {e.original}
               <br />
-              Scheda · {Math.ceil(lengthOf(e, mode) / 205)} min di lettura
+              Scheda ·{" "}
+              {Math.ceil(
+                (lengthOf(e, mode) + words(extras.flat(2).join(" "))) / 205,
+              )}{" "}
+              min di lettura
             </small>
           )}
         </div>
       </header>
       {e ? (
         <>
-          <AudioButton id={b.id} />
+          <AudioButton id={b.id} title={b.title} />
           <select
             className="switch"
             aria-label="Modalità di lettura"
@@ -154,10 +241,20 @@ export default function Reader({ b }: { b: Book }) {
               <option key={m}>{m}</option>
             ))}
           </select>
-          {sections(e, mode).map(([title, items]) => (
-            <section key={title}>
+          {!!extras.length && (
+            <nav aria-label="Indice della scheda" className="essay-index">
+              {headings.map(([title], i) => (
+                <a key={title} href={"#lettura-" + i}>
+                  {title}
+                </a>
+              ))}
+            </nav>
+          )}
+          {headings.map(([title, items], i) => (
+            <section key={title} id={"lettura-" + i}>
               <h2>{title}</h2>
-              {[e.actions, e.memory, e.concepts].includes(items) ? (
+              {[e.actions, e.memory, e.concepts].includes(items) ||
+              (i >= base.length && items.length > 1) ? (
                 <ol>
                   {items.map((i) => (
                     <li key={i}>{i}</li>
@@ -178,6 +275,29 @@ export default function Reader({ b }: { b: Book }) {
                 {s.name} ↗
               </a>
             ))}
+            {!!extras.length && b.extension && (
+              <>
+                <p>
+                  Integrazione verificata il{" "}
+                  <time dateTime={b.extension.checked}>
+                    {b.extension.checked.split("-").reverse().join("/")}
+                  </time>
+                  .
+                </p>
+                {b.extension.sources
+                  .filter((s) => !e.sources.some((p) => p.url === s.url))
+                  .map((s) => (
+                    <a
+                      key={s.url}
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {s.name} ↗
+                    </a>
+                  ))}
+              </>
+            )}
           </footer>
         </>
       ) : (

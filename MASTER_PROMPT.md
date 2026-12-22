@@ -1,4 +1,8 @@
 # Specifica pubblica del prodotto
+
+## Integrazioni editoriali
+
+Mantieni le dodici sezioni già pubblicate. Per le aggiunte produci tre sezioni dedicate all’opera, con visione dell’autore, contesto documentato e cinque domande aperte. Aggiungi quattro approfondimenti trasversali con confronto motivato fra fonti, attualità alla data del controllo, cinque idee controintuitive e collegamenti interdisciplinari. Separa le tesi dell’autore dai collegamenti elaborati durante la revisione. Conserva le fonti pubbliche in fondo, distingui il livello documentale ed evita nuovi dettagli su esempi o capitoli se le fonti disponibili non li consentono. Mantieni Flash e Sintesi leggibili anche senza le estensioni.
 Nome «La Biblioteca di Famiglia AI». Motto «Il sapere di oggi, da condividere domani.» Questa specifica definisce gli obiettivi, non lo stato della consegna. Per verificare cosa è disponibile leggere PROJECT_STATUS e TEST_REPORT.
 
 ## 01–06 · Continuità e ambiente

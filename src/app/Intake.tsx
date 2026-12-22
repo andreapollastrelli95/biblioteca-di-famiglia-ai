@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import type { Book } from "@/lib/schema";
+import { AudioButton } from "./Reader";
 export const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -8,22 +9,35 @@ export const normalize = (s: string) =>
     .replace(/[^a-z0-9]/g, "");
 type Status = { present: boolean; message: string };
 export function Keys() {
+  return (
+    <>
+      <KeySettings service="gemini" />
+      <KeySettings service="voice-settings" />
+      <div className="reader">
+        <h2>Prova audio</h2>
+        <AudioButton id="prova" />
+      </div>
+    </>
+  );
+}
+function KeySettings({ service }: { service: "gemini" | "voice-settings" }) {
+  const voice = service === "voice-settings";
   const [info, set] = useState<Status>(),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
   const key = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    api<Status>("gemini")
+    api<Status>(service)
       .then(set)
       .catch(() => fail("Stato non disponibile."));
-  }, []);
+  }, [service]);
   async function action(op: string) {
     wait(true);
     fail("");
     try {
       const value = key.current?.value.trim();
       if (key.current) key.current.value = "";
-      set(await api<Status>("gemini", op === "save" ? { op, value } : { op }));
+      set(await api<Status>(service, op === "save" ? { op, value } : { op }));
     } catch (e) {
       fail((e as Error).message);
     } finally {
@@ -32,7 +46,18 @@ export function Keys() {
   }
   return (
     <div className="reader">
-      <h2>Intelligenza artificiale – Gemini API</h2>
+      <h2>
+        {voice
+          ? "Intelligenza artificiale e audio · ElevenLabs"
+          : "Intelligenza artificiale – Gemini API"}
+      </h2>
+      {voice && (
+        <p>
+          Per le voci alternative. Piano Free per uso non commerciale. La chiave
+          viene verificata e cifrata sul server. L’ascolto con Nicola genera
+          l’audio sul server della biblioteca.
+        </p>
+      )}
       <p role="status">
         {info
           ? (info.present ? "Chiave presente. " : "Chiave assente. ") +
@@ -40,7 +65,7 @@ export function Keys() {
           : "Verifica in corso…"}
       </p>
       <label>
-        Inserisci API Key
+        {voice ? "Chiave audio ElevenLabs" : "Inserisci API Key"}
         <input
           ref={key}
           type="password"
@@ -55,21 +80,31 @@ export function Keys() {
         className="primary"
         onClick={() => action("save")}
       >
-        {info?.present ? "Sostituisci" : "Salva"}
+        {voice
+          ? info?.present
+            ? "Sostituisci chiave audio"
+            : "Salva chiave audio"
+          : info?.present
+            ? "Sostituisci"
+            : "Salva"}
       </button>
       <button disabled={busy || !info} onClick={() => action("verify")}>
-        Verifica connessione
+        {voice ? "Verifica connessione audio" : "Verifica connessione"}
       </button>
       {info?.present && (
         <button disabled={busy} onClick={() => action("remove")}>
-          Rimuovi chiave
+          {voice ? "Rimuovi chiave audio" : "Rimuovi chiave"}
         </button>
       )}
       <p role="alert">{error}</p>
       <a
         target="_blank"
         rel="noreferrer"
-        href="https://aistudio.google.com/apikey"
+        href={
+          voice
+            ? "https://elevenlabs.io/docs/overview/administration/api-keys"
+            : "https://aistudio.google.com/apikey"
+        }
       >
         Ottieni una chiave ↗
       </a>
