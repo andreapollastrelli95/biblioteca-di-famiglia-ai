@@ -6,7 +6,13 @@ Ramo sviluppo/storage-d1 derivato da sviluppo/cultura. Consultare [MIGRAZIONE_ST
 
 Il backup DPAPI r15 è stato riletto e trasferito in SQLite isolato, con cinque integrazioni. Rubrica libraria confermata a 87 record e 86 copertine, analisi e copioni. Export BFA cifrato verificato. Il Blob pubblico continua a rifiutare la lettura del catalogo. Il contenuto remoto è di 187.045 byte e il backup ricostruito di 187.034. I checksum dei nomi delle 86 copertine coincidono. La revisione più recente non è verificabile. Nessun ripristino di produzione effettuato.
 
-Fase corrente. Test SQLite con le istruzioni D1, build, ripetizione del collaudo precedente e test browser mirato. Il rollout definitivo richiede conferma del fornitore Free, risorsa dedicata, origine leggibile e approvazione per spostare il dominio. Non consumare il primo accesso reale del destinatario.
+La [build candidata](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/12aQqNTBKVTEadJ7abrUtaFG9Tdf) è Ready per il codice 180ae4c. Il [workflow GitHub](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50943007535) è superato. Confermati 200 per home e manifest e 401 per catalogo, stato dello storage e configurazione vocale anonimi. Il dominio stabile serve ancora il deployment precedente.
+
+La copia SQLite ottimizzata contiene 87 oggetti, 10.060.746 byte cifrati e un file fisico di 13.651.968 byte. Copertine 86 con 18 varianti accettate e 130.838 byte risparmiati. La seconda importazione ha aggiunto zero oggetti e riletto tutti gli 87. Export BFA privato di 13.598.070 byte riletto con checksum. La verifica con passphrase errata fallisce prima di estrarre dati. Il browser desktop e l’emulazione iPhone hanno verificato catalogo, accessi, rifiuto delle modifiche per la famiglia, scritture amministrative e persistenza dopo il riavvio.
+
+24 test unitari, lint, tipi, build, Chromium e WebKit in CI. In Chromium con profilo iPhone, Nicola ha generato e riprodotto il copione di riferimento di 110,59 secondi usando la copia SQLite ottimizzata. Un primo copione ha superato il timeout nel test locale. I tempi su Vercel con D1 remoto e il comportamento su iPhone fisico restano da misurare. Nessuna traccia è stata scritta nello storage.
+
+Prossima azione. Confermare il piano D1 Free e ottenere approvazione per configurare il database dedicato in UE e le credenziali server. La scrittura cloud dipende dalla verifica dell’origine live. Applicare la procedura di MIGRAZIONE_STORAGE, quindi collaudare con D1 remoto e chiedere l’approvazione per spostare il dominio. Non consumare il primo accesso reale del destinatario.
 
 ## Consegna più recente
 

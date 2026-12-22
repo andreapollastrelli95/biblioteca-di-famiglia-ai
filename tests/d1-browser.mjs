@@ -221,9 +221,18 @@ try {
       ),
     );
     if (label === "iphone" && process.env.NICOLA_ASSETS) {
+      // Reuse the same reference narration as the previous release benchmark.
+      await p.getByRole("button", { name: "Biblioteca", exact: true }).click();
+      await p.getByRole("searchbox").fill("9788815395122");
+      await p.locator(".volume").click();
+      const response = p.waitForResponse(
+        (r) => new URL(r.url()).pathname === "/api/audio",
+        { timeout: 245000 },
+      );
       await p.getByRole("button", { name: /Genera MP3/ }).click();
+      assert.equal((await response).status(), 200);
       const audio = p.locator("audio");
-      await audio.waitFor({ timeout: 245000 });
+      await audio.waitFor({ timeout: 15000 });
       await p.waitForFunction(() =>
         Number.isFinite(document.querySelector("audio")?.duration),
       );

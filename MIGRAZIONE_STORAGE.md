@@ -15,10 +15,12 @@ Il candidato conserva Next.js su Vercel e usa una sola base dati D1 nell’UE pe
 
 La copia di prova ha circa 10 MB di dati e 14 MB fisici, compresa la codifica JSON/base64. Le scritture usano batch D1 atomici, frammenti inferiori al limite di riga e aggiornamento condizionale per versione. Il limite interno di 150 MB misura i byte cifrati, prima della codifica base64, con avviso nell’area amministratore all’80%. I contatori giornalieri condivisi restano separati e si controllano in Cloudflare. Le copertine immutabili sono riutilizzate nella memoria dell’istanza per ridurre le letture. Sessioni, chiavi e archivio mutabile non usano quella cache.
 
+Prima di inviare l’archivio a Cloudflare, verificare il [DPA del fornitore](https://www.cloudflare.com/cloudflare-customer-dpa/) e la giurisdizione UE del database. La giurisdizione copre dove D1 esegue le query e conserva i dati. La chiave che decifra i contenuti resta sul server Vercel. Il collaudo descritto usa un database locale e non conferisce contenuti privati a Cloudflare.
+
 ## Restore preventivo e copertine
 
 - La copia DPAPI della revisione 15 contiene 87 libri, 86 copertine e copioni per 86 analisi. Conservare il contenuto originale e il manifest privato delle cinque aggiunte.
-- I metadati remoti mostrano gli stessi 86 identificatori immagine e nessuna chiave Gemini, ElevenLabs o traccia MP3 persistente. Il catalogo remoto risulta di 187.045 byte e la copia ricostruita di 187.034 byte. Non si può determinare la revisione corrente dal solo elenco.
+- I metadati remoti mostrano gli stessi 86 identificatori immagine e nessuna chiave Gemini, ElevenLabs o traccia MP3 persistente. Timestamp e dimensione del catalogo sono compatibili con il collaudo storico della revisione 15 a 187.045 byte. La copia ricostruita misura 187.034 byte e lo script di recupero non replica gli aggiornamenti temporali delle ultime cinque schede. L’origine non è leggibile, quindi il confronto integrale di produzione resta da completare.
 - `scripts/ottimizza-copertine.py` accetta originali con nome SHA-256, conserva geometria e metadati colore e prende solo le varianti con perdita misurata minima e risparmio utile. Le alternative restano fuori da Git. In una migrazione reale l’export cifrato conserva tutte le copie originali prima che i riferimenti di copertina vengano aggiornati.
 - `scripts/storage-migrate.ts --export <cartella DPAPI> private/backups/<nome>.bfa` richiede la passphrase `BIBLIOTECA_BACKUP_PASSWORD` nel processo. `--verify-portable <file>` rilegge l’export con la stessa passphrase e verifica checksum e schema. Conservare la passphrase separata dall’archivio su un supporto recuperabile. La copia BFA può essere spostata e verificata su un’altra postazione, a differenza dei file DPAPI.
 
