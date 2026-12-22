@@ -1,5 +1,19 @@
 # Punto di ripresa · 22 dicembre 2026
 
+## Consegna più recente
+
+- Codice applicativo fc492e9 sul ramo [sviluppo/cultura](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/tree/sviluppo/cultura). Candidato [Ready su Vercel](https://vercel.com/andrea-a095/biblioteca-di-famiglia-ai/Di7dnhnNcryf84jgDrBtoUvN84RL), pubblicato senza spostare il dominio di famiglia. Risposte del candidato 200 per home e manifest, 401 per catalogo e impostazioni audio senza accesso.
+- [CI applicativa superata](https://github.com/andreapollastrelli95/biblioteca-di-famiglia-ai/actions/runs/50939815982). 21 test, lint, tipi, build, audit dipendenze, Chromium e WebKit iPhone emulato. Prova di ascolto reale via Chromium con Nicola, 110,59 secondi. Riapertura della scheda e riuso della traccia senza nuova richiesta. Seconda prova decodificata con FFmpeg, 111,72 secondi.
+- Archivio QA r17 con cinque schede integrate. Desktop e iPhone emulato confermano copertine, indice, selettore, testo e assenza di invii a terzi. Simulazione ripetuta con zero nuove scritture. Manifest e inventario nei file ignorati private/cultura.json e private/cultura-stato.json. Restano 81 analisi da integrare e un record senza identificazione. Le 86 analisi originali restano disponibili nella copia cifrata.
+- Produzione precedente ancora collegata al dominio stabile. L’accesso fallisce con 503 a causa del Blob sospeso. I metadati mostrano 88 oggetti per circa 10,18 MB. Non è stato possibile rilasciare o applicare il nuovo manifest senza una lettura verificabile dell’archivio. Nessun costo attivato. Nessuna prova su iPhone fisico o con credenziali ElevenLabs reali.
+
+### Riprendere dopo lo sblocco
+
+1. Controllare lo stato del solo store della Biblioteca mediante Vercel CLI. Se ancora sospeso, lasciare il candidato separato e preservare la copia DPAPI della revisione 15. Non creare uno store per aggirare il limite.
+2. Quando è nuovamente leggibile, verificare la revisione reale e completare un backup preventivo con scripts/seed.ts --backup sul progetto di produzione. Conservare eventuali scritture successive alla revisione 15.
+3. Eseguire il collaudo con amministratore o accesso comune. Mai usare il profilo del destinatario. Pubblicare prima lo schema compatibile, poi simulare e applicare scripts/cultura.ts sullo stesso progetto. Conservare l’ETag. Rileggere e verificare idempotenza, MP3 e accesso dal dominio stabile.
+4. Proseguire la revisione editoriale con il manifest privato, dando priorità ai casi con fonti limitate. Rivedere i contatori Blob e ripetere una prova Safari su un iPhone fisico. Usare [le indicazioni Vercel sui limiti Hobby](https://vercel.com/docs/vercel-blob/usage-and-pricing#hobby) per pianificare il collaudo, senza prove massive in produzione.
+
 Il ramo sviluppo/cultura parte da 815f745. Rilascio online precedente 14f05dc. Backup Git verificato e file di lavoro non committati copiati sotto private/backups/subentro-*. Prima di intervenire è stata verificata la revisione 15 ricostruibile dal backup DPAPI della revisione 14 e dalle cinque schede aggiunte in seguito. Risultato 87 libri, 86 copertine, 86 analisi e copioni. Nessuna generazione attiva. Una scheda storica resta priva di identificazione certa.
 
 ## Blocco di produzione

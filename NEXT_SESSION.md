@@ -1,3 +1,7 @@
+## 22 dicembre 2026 · sospensione Blob e candidato audio
+
+Riprendere da [HANDOFF_AI.md](HANDOFF_AI.md) sul ramo sviluppo/cultura. La versione applicativa candidata è Ready e il dominio stabile usa il rilascio precedente. Lo store privato è sospeso per quota. Non promuovere o importare prima della rilettura e di un backup. Il catalogo è ricostruibile alla revisione 15. Le elaborazioni aggiuntive verificate in locale sono salvate fuori da Git.
+
 ## 22 dicembre 2026 · punto di ripresa corrente
 
 In Cursor su un altro computer usare un clone pulito del ramo main, Node 24, npm ci e dati sintetici per i test. Seguire AGENTS.md. Il sito è già operativo. Evitare di eseguire il setup sull’archivio di produzione. Il materiale locale escluso e i backup DPAPI rimangono sulla postazione originale. Per la consultazione da un altro dispositivo basta il sito.
